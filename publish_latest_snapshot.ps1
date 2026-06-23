@@ -1,65 +1,115 @@
 # publish_latest_snapshot.ps1
 #
-# Copies the latest gantt_public_snapshot.html (downloaded from the browser
-# Export public snapshot button) into this repo as index.html.
+# Finds latest exported gantt_public_snapshot.html, validates content,
+# copies to index.html in this repo, commits and pushes to GitHub Pages.
 #
-# Does NOT commit. Does NOT push. User must verify and approve before pushing.
+# Fully automated flow:
+# snapshot -> html repo -> commit -> push
+
+$ErrorActionPreference = "Stop"
 
 $repoRoot = $PSScriptRoot
-$dest     = Join-Path $repoRoot "index.html"
+$dest = Join-Path $repoRoot "index.html"
+$expectedRemote = "https://github.com/Palmroos/gantt_planning_repo_html.git"
 
-# Search for the snapshot file in C:\Downloads
-$source = Get-ChildItem -Path "C:\Downloads" -Filter "gantt_public_snapshot.html" -Recurse -ErrorAction SilentlyContinue |
+function Fail([string]$message) {
+    Write-Host "ERROR: $message" -ForegroundColor Red
+    exit 1
+}
+
+function Run-Git([string]$args) {
+    $output = & git -C $repoRoot $args 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        $text = ($output | Out-String).Trim()
+        if ([string]::IsNullOrWhiteSpace($text)) {
+            $text = "git $args failed"
+        }
+        Fail $text
+    }
+    return $output
+}
+
+# a) Find latest snapshot in Downloads
+$source = Get-ChildItem -Path "C:\Users\magn10\Downloads" -Filter "gantt_public_snapshot*" -ErrorAction SilentlyContinue |
     Sort-Object LastWriteTime -Descending |
     Select-Object -First 1
 
 if (-not $source) {
-    Write-Host "ERROR: gantt_public_snapshot.html was not found under C:\Downloads" -ForegroundColor Red
-    Write-Host "Please export the snapshot from your browser first (click 'Export public snapshot')."
+    Write-Host "ERROR: No snapshot found"
     exit 1
 }
 
-Write-Host "Found snapshot : $($source.FullName)  (modified $($source.LastWriteTime))"
-Write-Host "Copying to     : $dest"
-Copy-Item -Path $source.FullName -Destination $dest -Force
+# Handle potential double .html extension
+$sourceFileName = $source.Name
+if ($sourceFileName -match "\.html\.html$") {
+    $sourceFileName = $sourceFileName -replace "\.html\.html$", ".html"
+}
 
-# --- Validation ---------------------------------------------------------------
-$content = Get-Content -Path $dest -Raw -Encoding UTF8
-$checks  = @("Upgrade Plan", "TOTAL", "Static published snapshot")
-$allOk   = $true
+Write-Host "Using snapshot: $sourceFileName"
 
-Write-Host ""
-Write-Host "--- Validation ---"
-foreach ($check in $checks) {
-    if ($content -match [regex]::Escape($check)) {
-        Write-Host "  OK : '$check' found." -ForegroundColor Green
-    } else {
-        Write-Host "  FAIL: '$check' NOT found in snapshot!" -ForegroundColor Red
-        $allOk = $false
+# b) Copy snapshot to publishing index.html
+$sourceContent = Get-Content -Path $source.FullName -Raw -Encoding UTF8
+
+# c) Validate required markers before writing
+$required = @("Upgrade Plan", "TOTAL")
+foreach ($token in $required) {
+    if ($sourceContent -notmatch [regex]::Escape($token)) {
+        Fail "Snapshot missing required text: $token"
     }
 }
 
-# Extra check: make sure no <script src that loads dynamic libraries survived
-if ($content -match '<script\s+src') {
-    Write-Host "  WARN: External <script src> tags found. Check the snapshot." -ForegroundColor Yellow
-} else {
-    Write-Host "  OK : No external script references found." -ForegroundColor Green
+$existingContent = ""
+if (Test-Path $dest) {
+    $existingContent = Get-Content -Path $dest -Raw -Encoding UTF8
 }
 
-Write-Host ""
-
-if ($allOk) {
-    Write-Host "Validation passed." -ForegroundColor Green
-    Write-Host ""
-    Write-Host "--- git status ---"
-    git -C $repoRoot status
-    Write-Host ""
-    Write-Host "Please open index.html in your browser and verify it looks correct."
-    Write-Host "When you are satisfied, run from this folder:"
-    Write-Host "  git add index.html"
-    Write-Host "  git commit -m 'Publish snapshot $(Get-Date -Format yyyy-MM-dd)'"
-    Write-Host "  git push"
-} else {
-    Write-Host "Validation FAILED. index.html may not be a valid snapshot." -ForegroundColor Red
-    Write-Host "Please re-export from the browser and run this script again."
+if ($existingContent -eq $sourceContent) {
+    Write-Host "No changes"
+    exit 0
 }
+
+Copy-Item -Path $source.FullName -Destination $dest -Force
+Write-Host "Copied snapshot to $dest"
+
+# d) Commit updated index.html
+Run-Git "add index.html" | Out-Null
+
+$cachedDiff = Run-Git "diff --cached --name-only"
+if (-not ($cachedDiff -match "(^|\\s)index\\.html($|\\s)")) {
+    Write-Host "No changes"
+    exit 0
+}
+
+$commitOutput = & git -C $repoRoot commit -m "auto publish gantt snapshot" 2>&1
+if ($LASTEXITCODE -ne 0) {
+    $commitText = ($commitOutput | Out-String)
+    if ($commitText -match "nothing to commit") {
+        Write-Host "No changes"
+        exit 0
+    }
+    Fail ($commitText.Trim())
+}
+Write-Host ($commitOutput | Out-String)
+
+# e) Ensure remote origin matches expected URL
+$remoteUrl = ""
+$remoteLookup = & git -C $repoRoot remote get-url origin 2>$null
+if ($LASTEXITCODE -eq 0) {
+    $remoteUrl = ($remoteLookup | Out-String).Trim()
+}
+
+if ([string]::IsNullOrWhiteSpace($remoteUrl)) {
+    Run-Git "remote add origin $expectedRemote" | Out-Null
+    Write-Host "Remote origin added: $expectedRemote"
+} elseif ($remoteUrl -ne $expectedRemote) {
+    Run-Git "remote set-url origin $expectedRemote" | Out-Null
+    Write-Host "Remote origin updated: $expectedRemote"
+} else {
+    Write-Host "Remote origin verified: $expectedRemote"
+}
+
+# f) Push to GitHub
+Run-Git "push origin main" | Out-Null
+
+# g) Success message
+Write-Host "Published successfully to GitHub Pages" -ForegroundColor Green

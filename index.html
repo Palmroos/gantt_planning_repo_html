@@ -1,9 +1,8 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Upgrade Plan 2026 - Production Schedule</title>
+<!DOCTYPE html>
+<html lang="en"><head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Gantt by country</title>
     <style>
       body {
         font-family:
@@ -15,66 +14,1090 @@
         color: #1f2937;
       }
       .wrap {
-        max-width: 900px;
-        margin: 60px auto;
+        max-width: 1400px;
+        margin: 20px auto;
         padding: 0 16px;
-        text-align: center;
       }
       .card {
         background: #fff;
         border: 1px solid #d1d5db;
         border-radius: 10px;
-        padding: 40px 32px;
+        padding: 16px;
+      }
+      .page-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 8px;
+      }
+      .head-actions {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
       }
       h1 {
         margin-top: 0;
-        font-size: 1.6rem;
-        color: #0f172a;
       }
       .meta {
+        color: #4b5563;
+        margin-bottom: 12px;
+      }
+      .overview {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 8px;
+        margin: 0 0 12px;
+      }
+      .overview-card {
+        border: 1px solid #dbe2ea;
+        border-radius: 10px;
+        padding: 8px 10px;
+        background: #f8fafc;
+        display: grid;
+        gap: 2px;
+        cursor: pointer;
+        transition:
+          transform 120ms ease,
+          box-shadow 120ms ease,
+          border-color 120ms ease;
+      }
+      .overview-card:hover {
+        transform: translateY(-1px);
+        border-color: #93c5fd;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+      }
+      .overview-card:focus-visible {
+        outline: 2px solid #60a5fa;
+        outline-offset: 2px;
+      }
+      .overview-label {
         color: #64748b;
-        font-size: 0.95rem;
-        margin-bottom: 24px;
+        font-size: 0.78rem;
+        letter-spacing: 0.01em;
+        text-transform: uppercase;
       }
-      .badge {
-        display: inline-block;
-        background: #dbeafe;
-        border: 1px solid #93c5fd;
-        color: #1e40af;
+      .overview-value {
+        color: #0f172a;
+        font-size: 1.2rem;
+        font-weight: 700;
+        line-height: 1.1;
+      }
+      .overview-card.done .overview-value {
+        color: #15803d;
+      }
+      .overview-card.partial .overview-value {
+        color: #b45309;
+      }
+      .overview-card.remaining .overview-value {
+        color: #b91c1c;
+      }
+      .controls {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin: 8px 0 12px;
+      }
+      .country-btn {
+        border: 1px solid #cbd5e1;
+        background: #f8fafc;
+        color: #0f172a;
         border-radius: 999px;
-        padding: 4px 14px;
-        font-size: 0.85rem;
-        margin-bottom: 32px;
-      }
-      .notice {
-        background: #f0fdf4;
-        border: 1px solid #86efac;
-        border-radius: 8px;
-        padding: 16px 20px;
-        color: #166534;
+        padding: 6px 12px;
         font-size: 0.92rem;
-        margin-top: 24px;
+        cursor: pointer;
+      }
+      .country-btn.active {
+        background: #dbeafe;
+        border-color: #93c5fd;
+      }
+      .filters {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: end;
+        margin: 0 0 14px;
+        padding: 10px;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        background: #f8fafc;
+      }
+      .planner {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: end;
+        margin: 0 0 14px;
+        padding: 10px;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        background: #eef6ff;
+        position: relative;
+        z-index: 5;
+      }
+      .planner button,
+      .planner input,
+      .planner label {
+        pointer-events: auto;
+      }
+      .planner-title {
+        width: 100%;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #1e3a8a;
+        margin-bottom: -2px;
+      }
+      .field-check {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        color: #334155;
+        font-size: 0.86rem;
+        padding-bottom: 4px;
+      }
+      .field {
+        display: grid;
+        gap: 4px;
+      }
+      .field label {
+        font-size: 0.84rem;
+        color: #475569;
+      }
+      .field input {
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        padding: 6px 8px;
+        font: inherit;
+        color: #0f172a;
+        background: #fff;
+      }
+      .btn-secondary {
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        padding: 6px 10px;
+        background: #fff;
+        color: #0f172a;
+        cursor: pointer;
+        font: inherit;
+      }
+      .nav-link {
+        text-decoration: none;
+        display: inline-block;
+      }
+      .btn-fullscreen {
+        white-space: nowrap;
+      }
+      .status {
+        margin-bottom: 10px;
+        color: #334155;
+        font-size: 0.92rem;
+      }
+      .error {
+        color: #b91c1c;
+      }
+      .meta-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+      }
+      .meta-row .meta {
+        margin-bottom: 0;
+      }
+      .master-tools {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .master-label {
+        color: #475569;
+        font-size: 0.88rem;
+      }
+      .overview-modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.45);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 10030;
+        padding: 16px;
+      }
+      .overview-modal-backdrop.open {
+        display: flex;
+      }
+      .overview-modal {
+        width: min(760px, 96vw);
+        max-height: min(78vh, 760px);
+        overflow: hidden;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 12px;
+        box-shadow: 0 18px 44px rgba(15, 23, 42, 0.28);
+        padding: 12px;
+        display: grid;
+        gap: 10px;
+      }
+      .overview-modal h3 {
+        margin: 0;
+        font-size: 1rem;
+        color: #0f172a;
+      }
+      .overview-modal-list {
+        margin: 0;
+        padding-left: 18px;
+        overflow: auto;
+        display: grid;
+        gap: 6px;
+        color: #1f2937;
+      }
+      .overview-modal-list li {
+        font-size: 0.9rem;
+        line-height: 1.3;
+      }
+      .overview-modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .overview-empty {
+        color: #64748b;
+        font-size: 0.9rem;
+        margin: 0;
+      }
+      .mermaid {
+        overflow: auto;
+      }
+      #chart {
+        min-height: 120px;
+      }
+      .editor-title {
+        margin: 14px 0 8px;
+        font-size: 1rem;
+        color: #0f172a;
+      }
+      .editor-filters {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 8px;
+        margin: 0 0 10px;
+        align-items: end;
+      }
+      .editor-filters .field {
+        margin: 0;
+      }
+      .editor-filters .field select,
+      .editor-filters .field input {
+        width: 100%;
+        height: 36px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        padding: 6px 10px;
+        font: inherit;
+        color: #0f172a;
+        background: #fff;
+        box-sizing: border-box;
+      }
+      #dragFilterReset {
+        height: 36px;
+        align-self: end;
+        white-space: nowrap;
+      }
+      .editor {
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        background: #f8fafc;
+        padding: 10px;
+        display: grid;
+        gap: 10px;
+        overflow-x: auto;
+      }
+      .editor-row {
+        display: grid;
+        grid-template-columns: minmax(240px, 1.1fr) minmax(420px, 2.9fr);
+        gap: 12px;
+        align-items: center;
+        min-width: 720px;
+      }
+      .editor-name {
+        font-size: 0.92rem;
+        color: #0f172a;
+        cursor: grab;
+        user-select: none;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .editor-name-wrap {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+      }
+      .note-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 5px;
+        border-radius: 999px;
+        border: 1px solid #0284c7;
+        color: #075985;
+        background: #e0f2fe;
+        font-size: 0.72rem;
+        font-weight: 700;
+        line-height: 1;
+        flex-shrink: 0;
+      }
+      .editor-track {
+        position: relative;
+        height: 26px;
+        border: 1px dashed #cbd5e1;
+        border-radius: 8px;
+        background: #fff;
+        overflow: visible;
+      }
+      .editor-bar {
+        position: absolute;
+        top: 4px;
+        height: 16px;
+        min-width: 12px;
+        border-radius: 6px;
+        background: #0ea5e9;
+        cursor: grab;
+        z-index: 2;
+      }
+      .editor-live {
+        position: absolute;
+        top: -24px;
+        left: 0;
+        display: none;
+        background: #0f172a;
+        color: #fff;
+        font-size: 0.75rem;
+        border-radius: 6px;
+        padding: 2px 6px;
+        white-space: nowrap;
+        pointer-events: none;
+        z-index: 6;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.2);
+      }
+      .editor-live.open {
+        display: inline-block;
+      }
+      .editor-mini {
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        background: #fff;
+        padding: 3px 8px;
+        cursor: pointer;
+        font: inherit;
+        line-height: 1.1;
+      }
+      .editor-picker-host {
+        grid-column: 1 / -1;
+      }
+      .editor-picker {
+        display: none;
+        gap: 6px;
+        align-items: center;
+        margin: 2px 0 0 0;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+      }
+      .editor-picker.open {
+        display: flex;
+      }
+      .editor-picker label {
+        font-size: 0.8rem;
+        color: #475569;
+      }
+      .editor-picker input {
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        padding: 3px 6px;
+        font: inherit;
+      }
+      .note-modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.45);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 10020;
+        padding: 16px;
+      }
+      .note-modal-backdrop.open {
+        display: flex;
+      }
+      .note-modal {
+        width: min(760px, 96vw);
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 12px;
+        box-shadow: 0 18px 44px rgba(15, 23, 42, 0.28);
+        padding: 12px;
+        display: grid;
+        gap: 10px;
+      }
+      .note-modal h3 {
+        margin: 0;
+        font-size: 1rem;
+        color: #0f172a;
+      }
+      .note-modal textarea {
+        width: 100%;
+        min-height: 180px;
+        resize: vertical;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        padding: 8px 10px;
+        font: inherit;
+        color: #0f172a;
+        background: #fff;
+      }
+      .note-modal-grid {
+        display: grid;
+        gap: 8px;
+      }
+      .note-check-row {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .note-check-row label {
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+        color: #334155;
+        font-size: 0.9rem;
+      }
+      .note-modal-grid input[type="text"] {
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        padding: 7px 9px;
+        font: inherit;
+        color: #0f172a;
+        background: #fff;
+      }
+      .note-modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .editor-empty {
+        color: #64748b;
+        font-size: 0.9rem;
+      }
+      .add-server {
+        margin-top: 12px;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        background: #f8fafc;
+        padding: 10px;
+        display: grid;
+        gap: 8px;
+      }
+      .add-server-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 8px;
+        align-items: end;
+      }
+      .add-server-grid label {
+        display: grid;
+        gap: 4px;
+        font-size: 0.82rem;
+        color: #475569;
+      }
+      .add-server-grid input,
+      .add-server-grid select {
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        padding: 5px 7px;
+        font: inherit;
+        color: #0f172a;
+        background: #fff;
+      }
+      .add-server-actions {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .add-server-divider {
+        height: 1px;
+        background: #e2e8f0;
+        margin: 4px 0;
+      }
+      .fallback {
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        background: #ffffff;
+        padding: 10px;
+        overflow-x: auto;
+      }
+      .fallback-grid {
+        min-width: 760px;
+      }
+      .fallback-row {
+        display: grid;
+        grid-template-columns: minmax(240px, 1.2fr) minmax(480px, 3fr);
+        gap: 10px;
+        align-items: center;
+        padding: 4px 0;
+      }
+      .fallback-name {
+        font-size: 0.9rem;
+        color: #0f172a;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .fallback-name-wrap {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+      }
+      .fallback-track {
+        position: relative;
+        height: 20px;
+        border: 1px dashed #cbd5e1;
+        border-radius: 8px;
+        background: #f8fafc;
+      }
+      .fallback-bar {
+        position: absolute;
+        top: 3px;
+        height: 12px;
+        border-radius: 6px;
+        background: #0ea5e9;
+      }
+      .fallback-dates {
+        margin-top: 8px;
+        color: #64748b;
+        font-size: 0.82rem;
       }
     </style>
   </head>
-  <body>
+  <body><div style="background:#dbeafe;border-bottom:1px solid #93c5fd;padding:6px 16px;font-size:0.82rem;color:#1e40af;text-align:center;">Static published snapshot – 2026-06-23</div>
     <div class="wrap">
       <div class="card">
-        <h1>Upgrade Plan 2026 &mdash; Production Schedule</h1>
-        <div class="meta">Static published snapshot</div>
-        <span class="badge">GitHub Pages publishing repo</span>
-        <p>
-          This is the static publishing repository for the Gantt upgrade plan.
-        </p>
-        <p>
-          Source editing is done in <strong>gantt_planning_repo</strong>.<br />
-          This repository is used only for external GitHub Pages publishing.
-        </p>
-        <div class="notice">
-          To update this page, copy the rendered <code>index.html</code> from
-          <code>gantt_planning_repo/docs/</code> and place it here.
+        <div class="page-head">
+          <h1>Upgrade Plan 2026 - Production Schedule</h1>
+          <div class="head-actions">
+            <a class="btn-secondary nav-link" href="tidplan_gantt_kalkyl.html">Go to planning view</a>
+            <button id="saveChangesBtn" class="btn-secondary" type="button">
+              Save changes
+            </button>
+            <button id="undoBtn" class="btn-secondary" type="button" disabled="">Undo</button>
+            <button id="redoBtn" class="btn-secondary" type="button" disabled="">Redo</button>
+            <button id="exportExcelBtnTop" class="btn-secondary" type="button">
+              Export Excel
+            </button>
+            <button id="exportConfluenceBtnTop" class="btn-secondary" type="button">
+              Export Confluence
+            </button>
+            <button id="exportConfluenceImageBtnTop" class="btn-secondary" type="button">
+              Export Confluence image
+            </button>
+            <button id="toggleFullscreen" class="btn-secondary btn-fullscreen" type="button">Maximize</button>
+            <button id="exportPublicSnapshotBtn" class="btn-secondary" type="button" style="background: #dbeafe; border-color: #93c5fd; color: #1e40af">
+              Export public snapshot
+            </button>
+          </div>
+        </div>
+        <div class="meta-row">
+          <div class="meta">Static published snapshot</div>
+          <div class="master-tools">
+            <span id="masterBackupLabel" class="master-label">Master copy: ﻿master_snapshot refreshed: 2026-06-09
+              14:26:30</span>
+            <a id="openMasterCopyLink" class="btn-secondary nav-link" href="backups/master_snapshot/tidplan_gantt_status_per_land.html" target="_blank" rel="noreferrer">Open master copy</a>
+            <button id="restoreFromMasterBtn" class="btn-secondary" type="button">
+              Load master copy
+            </button>
+            <button id="saveToMasterBtn" class="btn-secondary" type="button">
+              Save to master copy
+            </button>
+          </div>
+        </div>
+        <section class="overview" aria-label="Overview">
+          <div id="overviewCardTotal" class="overview-card" role="button" tabindex="0" aria-label="Show servers in total">
+            <span class="overview-label">Total</span>
+            <span id="overviewTotal" class="overview-value">41</span>
+          </div>
+          <div id="overviewCardDone" class="overview-card done" role="button" tabindex="0" aria-label="Show completed servers">
+            <span class="overview-label">Done</span>
+            <span id="overviewDone" class="overview-value">2</span>
+          </div>
+          <div id="overviewCardPartial" class="overview-card partial" role="button" tabindex="0" aria-label="Show partially completed servers">
+            <span class="overview-label">Partial</span>
+            <span id="overviewPartial" class="overview-value">11</span>
+          </div>
+          <div id="overviewCardRemaining" class="overview-card remaining" role="button" tabindex="0" aria-label="Show remaining servers">
+            <span class="overview-label">Remaining</span>
+            <span id="overviewRemaining" class="overview-value">28</span>
+          </div>
+        </section>
+        <div class="controls">
+          <button class="country-btn active" data-country="all">
+            All countries
+          </button>
+          <button class="country-btn" data-country="Norway">Norway</button>
+          <button class="country-btn" data-country="Sweden">Sweden</button>
+          <button class="country-btn" data-country="Finland">Finland</button>
+          <button class="country-btn" data-country="Lithuania">
+            Lithuania
+          </button>
+        </div>
+        <div class="filters">
+          <div class="field">
+            <label for="fromDate">From</label>
+            <input id="fromDate" type="date" value="2026-08-01">
+          </div>
+          <div class="field">
+            <label for="toDate">To</label>
+            <input id="toDate" type="date" value="2026-09-14">
+          </div>
+          <button id="resetFilters" class="btn-secondary" type="button">
+            Reset
+          </button>
+        </div>
+
+        <section class="add-server">
+          <strong>Add server to Gantt</strong>
+          <div class="add-server-grid">
+            <label>Country
+              <select id="addCountry"><option value="Norway">Norway</option><option value="Sweden">Sweden</option><option value="Finland">Finland</option><option value="Lithuania">Lithuania</option></select>
+            </label>
+            <label>New country (optional)
+              <input id="addCountryFree" type="text" placeholder="e.g. Denmark">
+            </label>
+            <label>Server name
+              <input id="addServerName" type="text" placeholder="e.g. se100new01">
+            </label>
+            <label>Environment
+              <input id="addEnv" type="text" placeholder="PROD/TEST">
+            </label>
+            <label>Note (optional)
+              <input id="addNote" type="text" placeholder="Short note">
+            </label>
+            <label>From
+              <input id="addFrom" type="date" value="2026-08-01">
+            </label>
+            <label>Days
+              <input id="addDuration" type="number" min="1" max="60" step="1" value="1">
+            </label>
+          </div>
+          <div class="add-server-actions">
+            <button id="addServerBtn" class="btn-secondary" type="button">
+              Add server
+            </button>
+            <button id="exportExcelBtn" class="btn-secondary" type="button">
+              Download updated Excel
+            </button>
+            <button id="exportConfluenceBtn" class="btn-secondary" type="button">
+              Download Confluence export
+            </button>
+            <span id="addServerMsg" class="status"></span>
+          </div>
+          <div class="add-server-divider"></div>
+          <strong>Remove server</strong>
+          <div class="add-server-grid">
+            <label>Country
+              <select id="removeCountry"><option value="Norway">Norway</option><option value="Sweden">Sweden</option><option value="Finland">Finland</option><option value="Lithuania">Lithuania</option></select>
+            </label>
+            <label>Server
+              <select id="removeServer"><option value="0">imenocc-noosl10(collector) (PROD) | 2026-08-31</option><option value="1">imenocc-noosl11(collector) (PROD) | 2026-08-31</option><option value="2">imenocc-noosl12(collector) (PROD) | 2026-08-31</option><option value="3">no04imedapp(Processor node) (TEST) | 2026-08-17</option><option value="4">no05imepapp(Processor node) (PROD) | 2026-08-24</option><option value="5">no06imepapp(Processor node) (PROD) | 2026-06-08</option><option value="6">no03imetapp (TEST) | 2026-06-08</option><option value="7">tb-ime02no (TEST) | 2026-06-08</option><option value="8">no007imepapp (PROD) | 2026-08-24</option></select>
+            </label>
+          </div>
+          <div class="add-server-actions">
+            <button id="removeServerBtn" class="btn-secondary" type="button">
+              Remove selected server
+            </button>
+            <span id="removeServerMsg" class="status"></span>
+          </div>
+        </section>
+        <div id="statusText" class="status"></div>
+        <div id="chart"><svg id="gantt_1782225983884" width="100%" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2017 1156" style="max-width: 2017px; touch-action: none;" role="graphics-document document" aria-roledescription="gantt"><style>#gantt_1782225983884{font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:16px;fill:#333;}#gantt_1782225983884 .error-icon{fill:#552222;}#gantt_1782225983884 .error-text{fill:#552222;stroke:#552222;}#gantt_1782225983884 .edge-thickness-normal{stroke-width:2px;}#gantt_1782225983884 .edge-thickness-thick{stroke-width:3.5px;}#gantt_1782225983884 .edge-pattern-solid{stroke-dasharray:0;}#gantt_1782225983884 .edge-pattern-dashed{stroke-dasharray:3;}#gantt_1782225983884 .edge-pattern-dotted{stroke-dasharray:2;}#gantt_1782225983884 .marker{fill:#333333;stroke:#333333;}#gantt_1782225983884 .marker.cross{stroke:#333333;}#gantt_1782225983884 svg{font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:16px;}#gantt_1782225983884 .mermaid-main-font{font-family:var(--mermaid-font-family, "trebuchet ms", verdana, arial, sans-serif);}#gantt_1782225983884 .exclude-range{fill:#eeeeee;}#gantt_1782225983884 .section{stroke:none;opacity:0.2;}#gantt_1782225983884 .section0{fill:rgba(102, 102, 255, 0.49);}#gantt_1782225983884 .section2{fill:#fff400;}#gantt_1782225983884 .section1,#gantt_1782225983884 .section3{fill:white;opacity:0.2;}#gantt_1782225983884 .sectionTitle0{fill:#333;}#gantt_1782225983884 .sectionTitle1{fill:#333;}#gantt_1782225983884 .sectionTitle2{fill:#333;}#gantt_1782225983884 .sectionTitle3{fill:#333;}#gantt_1782225983884 .sectionTitle{text-anchor:start;font-family:var(--mermaid-font-family, "trebuchet ms", verdana, arial, sans-serif);}#gantt_1782225983884 .grid .tick{stroke:lightgrey;opacity:0.8;shape-rendering:crispEdges;}#gantt_1782225983884 .grid .tick text{font-family:"trebuchet ms",verdana,arial,sans-serif;fill:#333;}#gantt_1782225983884 .grid path{stroke-width:0;}#gantt_1782225983884 .today{fill:none;stroke:red;stroke-width:2px;}#gantt_1782225983884 .task{stroke-width:2;}#gantt_1782225983884 .taskText{text-anchor:middle;font-family:var(--mermaid-font-family, "trebuchet ms", verdana, arial, sans-serif);}#gantt_1782225983884 .taskTextOutsideRight{fill:black;text-anchor:start;font-family:var(--mermaid-font-family, "trebuchet ms", verdana, arial, sans-serif);}#gantt_1782225983884 .taskTextOutsideLeft{fill:black;text-anchor:end;}#gantt_1782225983884 .task.clickable{cursor:pointer;}#gantt_1782225983884 .taskText.clickable{cursor:pointer;fill:#003163!important;font-weight:bold;}#gantt_1782225983884 .taskTextOutsideLeft.clickable{cursor:pointer;fill:#003163!important;font-weight:bold;}#gantt_1782225983884 .taskTextOutsideRight.clickable{cursor:pointer;fill:#003163!important;font-weight:bold;}#gantt_1782225983884 .taskText0,#gantt_1782225983884 .taskText1,#gantt_1782225983884 .taskText2,#gantt_1782225983884 .taskText3{fill:white;}#gantt_1782225983884 .task0,#gantt_1782225983884 .task1,#gantt_1782225983884 .task2,#gantt_1782225983884 .task3{fill:#8a90dd;stroke:#534fbc;}#gantt_1782225983884 .taskTextOutside0,#gantt_1782225983884 .taskTextOutside2{fill:black;}#gantt_1782225983884 .taskTextOutside1,#gantt_1782225983884 .taskTextOutside3{fill:black;}#gantt_1782225983884 .active0,#gantt_1782225983884 .active1,#gantt_1782225983884 .active2,#gantt_1782225983884 .active3{fill:#bfc7ff;stroke:#534fbc;}#gantt_1782225983884 .activeText0,#gantt_1782225983884 .activeText1,#gantt_1782225983884 .activeText2,#gantt_1782225983884 .activeText3{fill:black!important;}#gantt_1782225983884 .done0,#gantt_1782225983884 .done1,#gantt_1782225983884 .done2,#gantt_1782225983884 .done3{stroke:grey;fill:lightgrey;stroke-width:2;}#gantt_1782225983884 .doneText0,#gantt_1782225983884 .doneText1,#gantt_1782225983884 .doneText2,#gantt_1782225983884 .doneText3{fill:black!important;}#gantt_1782225983884 .crit0,#gantt_1782225983884 .crit1,#gantt_1782225983884 .crit2,#gantt_1782225983884 .crit3{stroke:#ff8888;fill:red;stroke-width:2;}#gantt_1782225983884 .activeCrit0,#gantt_1782225983884 .activeCrit1,#gantt_1782225983884 .activeCrit2,#gantt_1782225983884 .activeCrit3{stroke:#ff8888;fill:#bfc7ff;stroke-width:2;}#gantt_1782225983884 .doneCrit0,#gantt_1782225983884 .doneCrit1,#gantt_1782225983884 .doneCrit2,#gantt_1782225983884 .doneCrit3{stroke:#ff8888;fill:lightgrey;stroke-width:2;cursor:pointer;shape-rendering:crispEdges;}#gantt_1782225983884 .milestone{transform:rotate(45deg) scale(0.8,0.8);}#gantt_1782225983884 .milestoneText{font-style:italic;}#gantt_1782225983884 .doneCritText0,#gantt_1782225983884 .doneCritText1,#gantt_1782225983884 .doneCritText2,#gantt_1782225983884 .doneCritText3{fill:black!important;}#gantt_1782225983884 .activeCritText0,#gantt_1782225983884 .activeCritText1,#gantt_1782225983884 .activeCritText2,#gantt_1782225983884 .activeCritText3{fill:black!important;}#gantt_1782225983884 .titleText{text-anchor:middle;font-size:18px;fill:#333;font-family:var(--mermaid-font-family, "trebuchet ms", verdana, arial, sans-serif);}#gantt_1782225983884 :root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}</style><g></g><g class="grid" transform="translate(75, 1106)" fill="none" font-size="10" font-family="sans-serif" text-anchor="middle"><path class="domain" stroke="currentColor" d="M0.5,-1071V0.5H1867.5V-1071"></path><g class="tick" opacity="1" transform="translate(259.5,0)"><line stroke="currentColor" y2="-1071"></line><text fill="#000" y="3" dy="1em" stroke="none" font-size="10" style="text-anchor: middle;"> 2026-07-01</text></g><g class="tick" opacity="1" transform="translate(607.5,0)"><line stroke="currentColor" y2="-1071"></line><text fill="#000" y="3" dy="1em" stroke="none" font-size="10" style="text-anchor: middle;"> 2026-08-01</text></g><g class="tick" opacity="1" transform="translate(956.5,0)"><line stroke="currentColor" y2="-1071"></line><text fill="#000" y="3" dy="1em" stroke="none" font-size="10" style="text-anchor: middle;"> 2026-09-01</text></g><g class="tick" opacity="1" transform="translate(1293.5,0)"><line stroke="currentColor" y2="-1071"></line><text fill="#000" y="3" dy="1em" stroke="none" font-size="10" style="text-anchor: middle;"> 2026-10-01</text></g><g class="tick" opacity="1" transform="translate(1642.5,0)"><line stroke="currentColor" y2="-1071"></line><text fill="#000" y="3" dy="1em" stroke="none" font-size="10" style="text-anchor: middle;"> 2026-11-01</text></g></g><g><rect x="0" y="48" width="1979.5" height="24" class="section section0"></rect><rect x="0" y="72" width="1979.5" height="24" class="section section0"></rect><rect x="0" y="240" width="1979.5" height="24" class="section section1" data-base-transform="" style="pointer-events: all; cursor: grab;"></rect><rect x="0" y="264" width="1979.5" height="24" class="section section1" data-base-transform="" style="pointer-events: all; cursor: grab;"></rect><rect x="0" y="288" width="1979.5" height="24" class="section section1" data-base-transform="" style="pointer-events: all; cursor: grab;"></rect><rect x="0" y="600" width="1979.5" height="24" class="section section2" data-base-transform="" style="pointer-events: all; cursor: grab;"></rect><rect x="0" y="624" width="1979.5" height="24" class="section section2" data-base-transform="" style="pointer-events: all; cursor: grab;"></rect><rect x="0" y="648" width="1979.5" height="24" class="section section2" data-base-transform="" style="pointer-events: all; cursor: grab;"></rect><rect x="0" y="672" width="1979.5" height="24" class="section section2" data-base-transform="" style="pointer-events: all; cursor: grab;"></rect><rect x="0" y="696" width="1979.5" height="24" class="section section2" data-base-transform="" style="pointer-events: all; cursor: grab;"></rect><rect x="0" y="792" width="1979.5" height="24" class="section section3" data-base-transform="" style="pointer-events: all; cursor: grab;"></rect><rect x="0" y="912" width="1979.5" height="24" class="section section3" data-base-transform="" style="pointer-events: all; cursor: grab;"></rect><rect x="0" y="1080" width="1979.5" height="24" class="section section0" data-base-transform="" style="pointer-events: all; cursor: grab;"></rect><rect x="0" y="192" width="1979.5" height="24" class="section section1" data-base-transform="" style="pointer-events: all; cursor: grab;"></rect><rect x="0" y="432" width="1979.5" height="24" class="section section2" data-base-transform="" style="pointer-events: all; cursor: grab;"></rect><rect x="0" y="216" width="1979.5" height="24" class="section section1" data-base-transform="" style="pointer-events: all; cursor: grab;"></rect><rect x="0" y="312" width="1979.5" height="24" class="section section1" data-base-transform="" style="pointer-events: all; cursor: grab;"></rect><rect x="0" y="480" width="1979.5" height="24" class="section section2" data-base-transform="" style="pointer-events: all; cursor: grab;"></rect><rect x="0" y="576" width="1979.5" height="24" class="section section2" data-base-transform="" style="pointer-events: all; cursor: grab;"></rect><rect x="0" y="864" width="1979.5" height="24" class="section section3" data-base-transform="" style="pointer-events: all; cursor: grab;"></rect><rect x="0" y="120" width="1979.5" height="24" class="section section1" data-base-transform="" style="pointer-events: all; cursor: grab;"></rect><rect x="0" y="144" width="1979.5" height="24" class="section section1" data-base-transform="" style="pointer-events: all; cursor: grab;"></rect><rect x="0" y="168" width="1979.5" height="24" class="section section1" data-base-transform="" style="pointer-events: all; cursor: grab;"></rect><rect x="0" y="360" width="1979.5" height="24" class="section section2" data-base-transform="" style="pointer-events: all; cursor: grab;"></rect><rect x="0" y="408" width="1979.5" height="24" class="section section2" data-base-transform="" style="pointer-events: all; cursor: grab;"></rect><rect x="0" y="504" width="1979.5" height="24" class="section section2" data-base-transform="" style="pointer-events: all; cursor: grab;"></rect><rect x="0" y="552" width="1979.5" height="24" class="section section2" data-base-transform="" style="pointer-events: all; cursor: grab;"></rect><rect x="0" y="936" width="1979.5" height="24" class="section section3" data-base-transform="" style="pointer-events: all; cursor: grab;"></rect><rect x="0" y="456" width="1979.5" height="24" class="section section2" data-base-transform="" style="pointer-events: all; cursor: grab;"></rect><rect x="0" y="528" width="1979.5" height="24" class="section section2" data-base-transform="" style="pointer-events: all; cursor: grab;"></rect><rect x="0" y="336" width="1979.5" height="24" class="section section2" data-base-transform="" style="pointer-events: all; cursor: grab;"></rect><rect x="0" y="384" width="1979.5" height="24" class="section section2" data-base-transform="" style="pointer-events: all; cursor: grab;"></rect><rect x="0" y="1032" width="1979.5" height="24" class="section section0" data-base-transform="" style="pointer-events: all; cursor: grab;"></rect><rect x="0" y="1056" width="1979.5" height="24" class="section section0" data-base-transform="" style="pointer-events: all; cursor: grab;"></rect><rect x="0" y="720" width="1979.5" height="24" class="section section3" data-base-transform="" style="pointer-events: all; cursor: grab;"></rect><rect x="0" y="744" width="1979.5" height="24" class="section section3" data-base-transform="" style="pointer-events: all; cursor: grab;"></rect><rect x="0" y="960" width="1979.5" height="24" class="section section0" data-base-transform="" style="pointer-events: all; cursor: grab;"></rect><rect x="0" y="984" width="1979.5" height="24" class="section section0" data-base-transform="" style="pointer-events: all; cursor: grab;"></rect><rect x="0" y="768" width="1979.5" height="24" class="section section3" data-base-transform="" style="pointer-events: all; cursor: grab;"></rect><rect x="0" y="816" width="1979.5" height="24" class="section section3" data-base-transform="" style="pointer-events: all; cursor: grab;"></rect><rect x="0" y="840" width="1979.5" height="24" class="section section3" data-base-transform="" style="pointer-events: all; cursor: grab;"></rect><rect x="0" y="888" width="1979.5" height="24" class="section section3" data-base-transform="" style="pointer-events: all; cursor: grab;"></rect><rect x="0" y="1008" width="1979.5" height="24" class="section section0" data-base-transform="" style="pointer-events: all; cursor: grab;"></rect><rect x="0" y="96" width="1979.5" height="24" class="section section0"></rect></g><g><rect id="frame_start" rx="3" ry="3" x="70.5" y="50" width="20" height="20" transform-origin="80.5px 60px" class="task milestone  task0 "></rect><rect id="frame_period" rx="3" ry="3" x="75" y="74" width="1867" height="20" transform-origin="1008.5px 84px" class="task task0 "></rect><rect id="norway_6" rx="3" ry="3" x="75" y="242" width="11" height="20" transform-origin="80.5px 252px" class="task task1 "></rect><rect id="norway_7" rx="3" ry="3" x="75" y="266" width="56" height="20" transform-origin="103px 276px" class="task task1 "></rect><rect id="norway_8" rx="3" ry="3" x="75" y="290" width="56" height="20" transform-origin="103px 300px" class="task task1 "></rect><rect id="sweden_12" rx="3" ry="3" x="75" y="602" width="11" height="20" transform-origin="80.5px 612px" class="task task2 "></rect><rect id="sweden_13" rx="3" ry="3" x="75" y="626" width="11" height="20" transform-origin="80.5px 636px" class="task task2 "></rect><rect id="sweden_14" rx="3" ry="3" x="75" y="650" width="11" height="20" transform-origin="80.5px 660px" class="task task2 "></rect><rect id="sweden_15" rx="3" ry="3" x="75" y="674" width="11" height="20" transform-origin="80.5px 684px" class="task task2 "></rect><rect id="sweden_16" rx="3" ry="3" x="75" y="698" width="11" height="20" transform-origin="80.5px 708px" class="task task2 "></rect><rect id="finland_4" rx="3" ry="3" x="75" y="794" width="11" height="20" transform-origin="80.5px 804px" class="task task3 "></rect><rect id="finland_9" rx="3" ry="3" x="75" y="914" width="56" height="20" transform-origin="103px 924px" class="task task3 "></rect><rect id="lithuania_6" rx="3" ry="3" x="75" y="1082" width="11" height="20" transform-origin="80.5px 1092px" class="task task0 "></rect><rect id="norway_4" rx="3" ry="3" x="862" y="194" width="56" height="20" transform-origin="890px 204px" class="task task1 "></rect><rect id="sweden_5" rx="3" ry="3" x="862" y="434" width="56" height="20" transform-origin="890px 444px" class="task task2 "></rect><rect id="norway_5" rx="3" ry="3" x="941" y="218" width="56" height="20" transform-origin="969px 228px" class="task task1 "></rect><rect id="norway_9" rx="3" ry="3" x="941" y="314" width="56" height="20" transform-origin="969px 324px" class="task task1 "></rect><rect id="sweden_7" rx="3" ry="3" x="941" y="482" width="56" height="20" transform-origin="969px 492px" class="task task2 "></rect><rect id="sweden_11" rx="3" ry="3" x="941" y="578" width="56" height="20" transform-origin="969px 588px" class="task task2 "></rect><rect id="finland_7" rx="3" ry="3" x="941" y="866" width="56" height="20" transform-origin="969px 876px" class="task task3 "></rect><rect id="norway_1" rx="3" ry="3" x="1020" y="122" width="56" height="20" transform-origin="1048px 132px" class="task task1 "></rect><rect id="norway_2" rx="3" ry="3" x="1020" y="146" width="56" height="20" transform-origin="1048px 156px" class="task task1 "></rect><rect id="norway_3" rx="3" ry="3" x="1020" y="170" width="56" height="20" transform-origin="1048px 180px" class="task task1 "></rect><rect id="sweden_2" rx="3" ry="3" x="1098" y="362" width="56" height="20" transform-origin="1126px 372px" class="task task2 "></rect><rect id="sweden_4" rx="3" ry="3" x="1098" y="410" width="56" height="20" transform-origin="1126px 420px" class="task task2 "></rect><rect id="sweden_8" rx="3" ry="3" x="1098" y="506" width="56" height="20" transform-origin="1126px 516px" class="task task2 "></rect><rect id="sweden_10" rx="3" ry="3" x="1098" y="554" width="56" height="20" transform-origin="1126px 564px" class="task task2 "></rect><rect id="finland_10" rx="3" ry="3" x="1098" y="938" width="56" height="20" transform-origin="1126px 948px" class="task task3 "></rect><rect id="sweden_6" rx="3" ry="3" x="1177" y="458" width="56" height="20" transform-origin="1205px 468px" class="task task2 "></rect><rect id="sweden_9" rx="3" ry="3" x="1177" y="530" width="56" height="20" transform-origin="1205px 540px" class="task task2 "></rect><rect id="sweden_1" rx="3" ry="3" x="1256" y="338" width="56" height="20" transform-origin="1284px 348px" class="task task2 "></rect><rect id="sweden_3" rx="3" ry="3" x="1256" y="386" width="56" height="20" transform-origin="1284px 396px" class="task task2 "></rect><rect id="lithuania_4" rx="3" ry="3" x="1413" y="1034" width="56" height="20" transform-origin="1441px 1044px" class="task task0 "></rect><rect id="lithuania_5" rx="3" ry="3" x="1413" y="1058" width="56" height="20" transform-origin="1441px 1068px" class="task task0 "></rect><rect id="finland_1" rx="3" ry="3" x="1570" y="722" width="57" height="20" transform-origin="1598.5px 732px" class="task task3 "></rect><rect id="finland_2" rx="3" ry="3" x="1570" y="746" width="57" height="20" transform-origin="1598.5px 756px" class="task task3 "></rect><rect id="lithuania_1" rx="3" ry="3" x="1650" y="962" width="56" height="20" transform-origin="1678px 972px" class="task task0 "></rect><rect id="lithuania_2" rx="3" ry="3" x="1650" y="986" width="56" height="20" transform-origin="1678px 996px" class="task task0 "></rect><rect id="finland_3" rx="3" ry="3" x="1807" y="770" width="56" height="20" transform-origin="1835px 780px" class="task task3 "></rect><rect id="finland_5" rx="3" ry="3" x="1886" y="818" width="56" height="20" transform-origin="1914px 828px" class="task task3 "></rect><rect id="finland_6" rx="3" ry="3" x="1886" y="842" width="56" height="20" transform-origin="1914px 852px" class="task task3 "></rect><rect id="finland_8" rx="3" ry="3" x="1886" y="890" width="56" height="20" transform-origin="1914px 900px" class="task task3 "></rect><rect id="lithuania_3" rx="3" ry="3" x="1886" y="1010" width="56" height="20" transform-origin="1914px 1020px" class="task task0 "></rect><rect id="frame_end" rx="3" ry="3" x="1926.5" y="98" width="20" height="20" transform-origin="1936.5px 108px" class="task milestone  task0 "></rect><text id="frame_start-text" font-size="11" x="95.5" y="63.5" text-height="20" class=" taskTextOutsideRight taskTextOutside0  milestoneText width-55.934261322021484">Startdatum                                  </text><text id="frame_period-text" font-size="11" x="1008.5" y="87.5" text-height="20" class=" taskText taskText0  width-90.64387512207031">Hela planperioden                           </text><text id="norway_6-text" font-size="11" x="91" y="255.5" text-height="20" class=" taskTextOutsideRight taskTextOutside1  width-213.47801208496094" data-base-transform="" style="cursor: help; pointer-events: all;">no06imepapp(Processor node) (PROD) (nor) </text><text id="norway_7-text" font-size="11" x="136" y="279.5" text-height="20" class=" taskTextOutsideRight taskTextOutside1  width-127.23643493652344" data-base-transform="" style="cursor: help; pointer-events: all;">no03imetapp (TEST) (nor) </text><text id="norway_8-text" font-size="11" x="136" y="303.5" text-height="20" class=" taskTextOutsideRight taskTextOutside1  width-119.36992645263672" data-base-transform="" style="cursor: help; pointer-events: all;">tb-ime02no (TEST) (nor) </text><text id="sweden_12-text" font-size="11" x="91" y="615.5" text-height="20" class=" taskTextOutsideRight taskTextOutside2  width-134.8505859375" data-base-transform="" style="cursor: help; pointer-events: all;">po200imea22t (TEST) (swe) </text><text id="sweden_13-text" font-size="11" x="91" y="639.5" text-height="20" class=" taskTextOutsideRight taskTextOutside2  width-136.13392639160156" data-base-transform="" style="cursor: help; pointer-events: all;">sx100imem03t (TEST) (swe) </text><text id="sweden_14-text" font-size="11" x="91" y="663.5" text-height="20" class=" taskTextOutsideRight taskTextOutside2  width-136.13392639160156" data-base-transform="" style="cursor: help; pointer-events: all;">sx100imem05t (TEST) (swe) </text><text id="sweden_15-text" font-size="11" x="91" y="687.5" text-height="20" class=" taskTextOutsideRight taskTextOutside2  width-134.8505859375" data-base-transform="" style="cursor: help; pointer-events: all;">po200imea06t (TEST) (swe) </text><text id="sweden_16-text" font-size="11" x="91" y="711.5" text-height="20" class=" taskTextOutsideRight taskTextOutside2  width-146.2073516845703" data-base-transform="" style="cursor: help; pointer-events: all;">sx100imenmf04t (TEST) (swe) </text><text id="finland_4-text" font-size="11" x="91" y="807.5" text-height="20" class=" taskTextOutsideRight taskTextOutside3  width-205.83164978027344" data-base-transform="" style="cursor: help; pointer-events: all;">ol000imefi (Active Mediation) (TEST) (fin) </text><text id="finland_9-text" font-size="11" x="136" y="927.5" text-height="20" class=" taskTextOutsideRight taskTextOutside3  width-112.07257843017578" data-base-transform="" style="cursor: help; pointer-events: all;">ol300imefi (TEST) (fin) </text><text id="lithuania_6-text" font-size="11" x="91" y="1095.5" text-height="20" class=" taskTextOutsideRight taskTextOutside0  width-148.06520080566406" data-base-transform="" style="cursor: help; pointer-events: all;">sehan9460as5new (TEST) (ltu) </text><text id="norway_4-text" font-size="11" x="923" y="207.5" text-height="20" class=" taskTextOutsideRight taskTextOutside1  width-210.739501953125" data-base-transform="" style="cursor: help; pointer-events: all;">no04imedapp(Processor node) (TEST) (nor) </text><text id="sweden_5-text" font-size="11" x="923" y="447.5" text-height="20" class=" taskTextOutsideRight taskTextOutside2  width-133.13229370117188" data-base-transform="" style="cursor: help; pointer-events: all;">sx100imeb02t (TEST) (swe) </text><text id="norway_5-text" font-size="11" x="1002" y="231.5" text-height="20" class=" taskTextOutsideRight taskTextOutside1  width-213.47804260253906" data-base-transform="" style="cursor: help; pointer-events: all;">no05imepapp(Processor node) (PROD) (nor) </text><text id="norway_9-text" font-size="11" x="1002" y="327.5" text-height="20" class=" taskTextOutsideRight taskTextOutside1  width-137.50848388671875" data-base-transform="" style="cursor: help; pointer-events: all;">no007imepapp (PROD) (nor) </text><text id="sweden_7-text" font-size="11" x="1002" y="495.5" text-height="20" class=" taskTextOutsideRight taskTextOutside2  width-148.2262725830078" data-base-transform="" style="cursor: help; pointer-events: all;">sx100imeims01p (PROD) (swe) </text><text id="sweden_11-text" font-size="11" x="1002" y="591.5" text-height="20" class=" taskTextOutsideRight taskTextOutside2  width-150.71238708496094" data-base-transform="" style="cursor: help; pointer-events: all;">sx100imenmf01p (PROD) (swe) </text><text id="finland_7-text" font-size="11" x="1002" y="879.5" text-height="20" class=" taskTextOutsideRight taskTextOutside3  width-114.81108093261719" data-base-transform="" style="cursor: help; pointer-events: all;">ol003imefi (PROD) (fin) </text><text id="norway_1-text" font-size="11" x="1081" y="135.5" text-height="20" class=" taskTextOutsideRight taskTextOutside1  width-199.90362548828125" data-base-transform="" style="cursor: help; pointer-events: all;">imenocc-noosl10(collector) (PROD) (nor) </text><text id="norway_2-text" font-size="11" x="1081" y="159.5" text-height="20" class=" taskTextOutsideRight taskTextOutside1  width-199.90362548828125" data-base-transform="" style="cursor: help; pointer-events: all;">imenocc-noosl11(collector) (PROD) (nor) </text><text id="norway_3-text" font-size="11" x="1081" y="183.5" text-height="20" class=" taskTextOutsideRight taskTextOutside1  width-199.90362548828125" data-base-transform="" style="cursor: help; pointer-events: all;">imenocc-noosl12(collector) (PROD) (nor) </text><text id="sweden_2-text" font-size="11" x="1159" y="375.5" text-height="20" class=" taskTextOutsideRight taskTextOutside2  width-134.8505401611328" data-base-transform="" style="cursor: help; pointer-events: all;">po200imea21t (TEST) (swe) </text><text id="sweden_4-text" font-size="11" x="1159" y="423.5" text-height="20" class=" taskTextOutsideRight taskTextOutside2  width-132.77247619628906" data-base-transform="" style="cursor: help; pointer-events: all;">sx100ime521t (TEST) (swe) </text><text id="sweden_8-text" font-size="11" x="1159" y="519.5" text-height="20" class=" taskTextOutsideRight taskTextOutside2  width-143.72125244140625" data-base-transform="" style="cursor: help; pointer-events: all;">sx100imeims02t (TEST) (swe) </text><text id="sweden_10-text" font-size="11" x="1159" y="567.5" text-height="20" class=" taskTextOutsideRight taskTextOutside2  width-136.13397216796875" data-base-transform="" style="cursor: help; pointer-events: all;">sx100imem01t (TEST) (swe) </text><text id="finland_10-text" font-size="11" x="1159" y="951.5" text-height="20" class=" taskTextOutsideRight taskTextOutside3  width-112.07255554199219" data-base-transform="" style="cursor: help; pointer-events: all;">ol900imefi (TEST) (fin) </text><text id="sweden_6-text" font-size="11" x="1238" y="471.5" text-height="20" class=" taskTextOutsideRight taskTextOutside2  width-143.08221435546875" data-base-transform="" style="cursor: help; pointer-events: all;">sx100imebc01p (PROD) (swe) </text><text id="sweden_9-text" font-size="11" x="1238" y="543.5" text-height="20" class=" taskTextOutsideRight taskTextOutside2  width-140.63905334472656" data-base-transform="" style="cursor: help; pointer-events: all;">sx100imem01p (PROD) (swe) </text><text id="sweden_1-text" font-size="11" x="1317" y="351.5" text-height="20" class=" taskTextOutsideRight taskTextOutside2  width-139.3557586669922" data-base-transform="" style="cursor: help; pointer-events: all;">po200imea21p (PROD) (swe) </text><text id="sweden_3-text" font-size="11" x="1317" y="399.5" text-height="20" class=" taskTextOutsideRight taskTextOutside2  width-139.3557586669922" data-base-transform="" style="cursor: help; pointer-events: all;">po200imea22p (PROD) (swe) </text><text id="lithuania_4-text" font-size="11" x="1474" y="1047.5" text-height="20" class=" taskTextOutsideRight taskTextOutside0  width-174.61268615722656" data-base-transform="" style="cursor: help; pointer-events: all;">srv-t-sehan9460as5new (TEST) (ltu) </text><text id="lithuania_5-text" font-size="11" x="1474" y="1071.5" text-height="20" class=" taskTextOutsideRight taskTextOutside0  width-129.85147094726562" data-base-transform="" style="cursor: help; pointer-events: all;">na000ltimestg (TEST) (ltu) </text><text id="finland_1-text" font-size="11" x="1632" y="735.5" text-height="20" class=" taskTextOutsideRight taskTextOutside3  width-135.0277557373047" data-base-transform="" style="cursor: help; pointer-events: all;">ime04hki-coll1 (PROD) (fin) </text><text id="finland_2-text" font-size="11" x="1632" y="759.5" text-height="20" class=" taskTextOutsideRight taskTextOutside3  width-133.1590576171875" data-base-transform="" style="cursor: help; pointer-events: all;">ime04jkl-coll2 (PROD) (fin) </text><text id="lithuania_1-text" font-size="11" x="1711" y="975.5" text-height="20" class=" taskTextOutsideRight taskTextOutside0  width-154.32081604003906" data-base-transform="" style="cursor: help; pointer-events: all;">ime01lt-collector1 (PROD) (ltu) </text><text id="lithuania_2-text" font-size="11" x="1711" y="999.5" text-height="20" class=" taskTextOutsideRight taskTextOutside0  width-154.32081604003906" data-base-transform="" style="cursor: help; pointer-events: all;">ime02lt-collector2 (PROD) (ltu) </text><text id="finland_3-text" font-size="11" x="1868" y="783.5" text-height="20" class=" taskTextOutsideRight taskTextOutside3  width-112.07255554199219" data-base-transform="" style="cursor: help; pointer-events: all;">ol000imefi (TEST) (fin) </text><text id="finland_5-text" font-size="11" x="1881" y="831.5" text-height="20" class=" taskTextOutsideLeft taskTextOutside3 " data-base-transform="" style="cursor: help; pointer-events: all;">ol001imefi (PROD) (fin) </text><text id="finland_6-text" font-size="11" x="1881" y="855.5" text-height="20" class=" taskTextOutsideLeft taskTextOutside3 " data-base-transform="" style="cursor: help; pointer-events: all;">ol002imefi (PROD) (fin) </text><text id="finland_8-text" font-size="11" x="1881" y="903.5" text-height="20" class=" taskTextOutsideLeft taskTextOutside3 " data-base-transform="" style="cursor: help; pointer-events: all;">ol009imefi(physical) (PROD) (fin) </text><text id="lithuania_3-text" font-size="11" x="1881" y="1023.5" text-height="20" class=" taskTextOutsideLeft taskTextOutside0 " data-base-transform="" style="cursor: help; pointer-events: all;">lt001ltimeprd (PROD) (ltu) </text><text id="frame_end-text" font-size="11" x="1921.5" y="111.5" text-height="20" class=" taskTextOutsideLeft taskTextOutside0  milestoneText">Slutdatum                                   </text></g><g><text dy="0em" x="10" y="86" font-size="11" class="sectionTitle sectionTitle0"><tspan alignment-baseline="central" x="10">Tidsram</tspan></text><text dy="0em" x="10" y="230" font-size="11" class="sectionTitle sectionTitle1"><tspan alignment-baseline="central" x="10">Norway</tspan></text><text dy="0em" x="10" y="530" font-size="11" class="sectionTitle sectionTitle2"><tspan alignment-baseline="central" x="10">Sweden</tspan></text><text dy="0em" x="10" y="842" font-size="11" class="sectionTitle sectionTitle3"><tspan alignment-baseline="central" x="10">Finland</tspan></text><text dy="0em" x="10" y="1034" font-size="11" class="sectionTitle sectionTitle0"><tspan alignment-baseline="central" x="10">Lithuania</tspan></text></g><g class="today"><line x1="252" x2="252" y1="25" y2="1131" class="today"></line></g><text x="1008.5" y="25" class="titleText">Upgrade Plan 2026</text></svg></div>
+        <h2 class="editor-title">Drag editor (drag name or bar)</h2>
+        <div class="editor-filters">
+          <div class="field">
+            <label for="dragFilterCountry">Country</label>
+            <select id="dragFilterCountry"><option value="all">All</option><option value="Norway">Norway</option><option value="Sweden">Sweden</option><option value="Finland">Finland</option><option value="Lithuania">Lithuania</option></select>
+          </div>
+          <div class="field">
+            <label for="dragFilterServer">Server name</label>
+            <select id="dragFilterServer"><option value="all">All</option><option value="ime01lt-collector1">ime01lt-collector1</option><option value="ime02lt-collector2">ime02lt-collector2</option><option value="ime04hki-coll1">ime04hki-coll1</option><option value="ime04jkl-coll2">ime04jkl-coll2</option><option value="imenocc-noosl10(collector)">imenocc-noosl10(collector)</option><option value="imenocc-noosl11(collector)">imenocc-noosl11(collector)</option><option value="imenocc-noosl12(collector)">imenocc-noosl12(collector)</option><option value="lt001ltimeprd">lt001ltimeprd</option><option value="na000ltimestg">na000ltimestg</option><option value="no007imepapp">no007imepapp</option><option value="no03imetapp">no03imetapp</option><option value="no04imedapp(Processor node)">no04imedapp(Processor node)</option><option value="no05imepapp(Processor node)">no05imepapp(Processor node)</option><option value="no06imepapp(Processor node)">no06imepapp(Processor node)</option><option value="ol000imefi">ol000imefi</option><option value="ol000imefi (Active Mediation)">ol000imefi (Active Mediation)</option><option value="ol001imefi">ol001imefi</option><option value="ol002imefi">ol002imefi</option><option value="ol003imefi">ol003imefi</option><option value="ol009imefi(physical)">ol009imefi(physical)</option><option value="ol300imefi">ol300imefi</option><option value="ol900imefi">ol900imefi</option><option value="po200imea06t">po200imea06t</option><option value="po200imea21p">po200imea21p</option><option value="po200imea21t">po200imea21t</option><option value="po200imea22p">po200imea22p</option><option value="po200imea22t">po200imea22t</option><option value="sehan9460as5new">sehan9460as5new</option><option value="srv-t-sehan9460as5new">srv-t-sehan9460as5new</option><option value="sx100ime521t">sx100ime521t</option><option value="sx100imeb02t">sx100imeb02t</option><option value="sx100imebc01p">sx100imebc01p</option><option value="sx100imeims01p">sx100imeims01p</option><option value="sx100imeims02t">sx100imeims02t</option><option value="sx100imem01p">sx100imem01p</option><option value="sx100imem01t">sx100imem01t</option><option value="sx100imem03t">sx100imem03t</option><option value="sx100imem05t">sx100imem05t</option><option value="sx100imenmf01p">sx100imenmf01p</option><option value="sx100imenmf04t">sx100imenmf04t</option><option value="tb-ime02no">tb-ime02no</option></select>
+          </div>
+          <div class="field">
+            <label for="dragFilterEnvironment">Environment</label>
+            <select id="dragFilterEnvironment"><option value="all">All</option><option value="PROD">PROD</option><option value="TEST">TEST</option></select>
+          </div>
+          <div class="field">
+            <label for="dragFilterFrom">From</label>
+            <input id="dragFilterFrom" type="date">
+          </div>
+          <div class="field">
+            <label for="dragFilterTo">To</label>
+            <input id="dragFilterTo" type="date">
+          </div>
+          <button id="dragFilterReset" class="btn-secondary" type="button">
+            Reset drag filters
+          </button>
+        </div>
+        <div id="dragEditor" class="editor"><div class="editor-row"><div class="editor-name-wrap"><div class="editor-name">imenocc-noosl10(collector) (PROD) (nor)</div><span class="note-badge" title="Note: 2026-06-21 Rekomendera clone av server, snapshot, installera/uppgradera/Swap. Kontroll av access för CGI" style="display: inline-flex;">N</span><button class="editor-mini" type="button" title="Edit note in row">Note</button></div><div class="editor-track" style="width: 2988px;"><div class="editor-bar" title="Server: imenocc-noosl10(collector) (PROD) (nor)
+2026-08-31 -&gt; 2026-09-04
+Upgraded: none
+Pending: RHEL9, IME V11, Application test, Regression test, IP Swap, Patching
+Note: 2026-06-21 Rekomendera clone av server, snapshot, installera/uppgradera/Swap. Kontroll av access för CGI" style="left: 1512px; width: 90px; background: linear-gradient(90deg, rgb(239, 68, 68) 0%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 100%);"><span class="editor-live">2026-08-31 -&gt; 2026-09-04</span></div></div><div class="editor-picker-host"><div class="editor-picker"><label>From<input type="date"></label><label>To<input type="date"></label><button class="editor-mini" type="button">Set dates</button><button class="editor-mini" type="button">Close</button></div></div></div><div class="editor-row"><div class="editor-name-wrap"><div class="editor-name">imenocc-noosl11(collector) (PROD) (nor)</div><span class="note-badge" title="Note: Order new server for IP Swap(NFVI)
+2026-06-21 Rekomendera clone av server, snapshot, installera/uppgradera/Swap. Kontroll av access för CGI" style="display: inline-flex;">N</span><button class="editor-mini" type="button" title="Edit note in row">Note</button></div><div class="editor-track" style="width: 2988px;"><div class="editor-bar" title="Server: imenocc-noosl11(collector) (PROD) (nor)
+2026-08-31 -&gt; 2026-09-04
+Upgraded: none
+Pending: RHEL9, IME V11, Application test, Regression test, IP Swap, Patching
+Note: Order new server for IP Swap(NFVI)
+2026-06-21 Rekomendera clone av server, snapshot, installera/uppgradera/Swap. Kontroll av access för CGI" style="left: 1512px; width: 90px; background: linear-gradient(90deg, rgb(239, 68, 68) 0%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 100%);"><span class="editor-live">2026-08-31 -&gt; 2026-09-04</span></div></div><div class="editor-picker-host"><div class="editor-picker"><label>From<input type="date"></label><label>To<input type="date"></label><button class="editor-mini" type="button">Set dates</button><button class="editor-mini" type="button">Close</button></div></div></div><div class="editor-row"><div class="editor-name-wrap"><div class="editor-name">imenocc-noosl12(collector) (PROD) (nor)</div><span class="note-badge" title="Note: Order new server for IP Swap(NFVI)
+2026-06-21 Rekomendera clone av server, snapshot, installera/uppgradera/Swap. Kontroll av access för CGI" style="display: inline-flex;">N</span><button class="editor-mini" type="button" title="Edit note in row">Note</button></div><div class="editor-track" style="width: 2988px;"><div class="editor-bar" title="Server: imenocc-noosl12(collector) (PROD) (nor)
+2026-08-31 -&gt; 2026-09-04
+Upgraded: none
+Pending: RHEL9, IME V11, Application test, Regression test, IP Swap, Patching
+Note: Order new server for IP Swap(NFVI)
+2026-06-21 Rekomendera clone av server, snapshot, installera/uppgradera/Swap. Kontroll av access för CGI" style="left: 1512px; width: 90px; background: linear-gradient(90deg, rgb(239, 68, 68) 0%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 100%);"><span class="editor-live">2026-08-31 -&gt; 2026-09-04</span></div></div><div class="editor-picker-host"><div class="editor-picker"><label>From<input type="date"></label><label>To<input type="date"></label><button class="editor-mini" type="button">Set dates</button><button class="editor-mini" type="button">Close</button></div></div></div><div class="editor-row"><div class="editor-name-wrap"><div class="editor-name">no04imedapp(Processor node) (TEST) (nor)</div><span class="note-badge" title="RHEL9 ok | Note: Jouni order new server for IP Swap
+2026-06-08 no004imedapp is deployed(Jouni) IMECOMT-8967
+2026-06-09 Order Niam Access (Barkhad) + firewall (Jouni)
+2026-06-09 Tiago working with regression test and using this for the old version
+2026-06-11 Firewall order and open, Niam ordered done, Connection doesn't work, PLAZA ticet made by Barkhad. Now i works.Next step make sure CSG user working(Jouni)
+2026-06-16 CSG user working. Next step Irwine start upgrade(Linda)
+2026-06-19 IME installed on no004imeapp
+2026-06-22 Irwine need to copy config(Linda sent mail)" style="display: inline-flex;">N</span><button class="editor-mini" type="button" title="Edit note in row">Note</button></div><div class="editor-track" style="width: 2988px;"><div class="editor-bar" title="Server: no04imedapp(Processor node) (TEST) (nor)
+2026-08-17 -&gt; 2026-08-21
+Upgraded: RHEL9
+Pending: IME V11, Application test, Regression test, IP Swap, Patching
+IP Swap: no04imedapp -&gt; no004imeapp
+Note: Jouni order new server for IP Swap
+2026-06-08 no004imedapp is deployed(Jouni) IMECOMT-8967
+2026-06-09 Order Niam Access (Barkhad) + firewall (Jouni)
+2026-06-09 Tiago working with regression test and using this for the old version
+2026-06-11 Firewall order and open, Niam ordered done, Connection doesn't work, PLAZA ticet made by Barkhad. Now i works.Next step make sure CSG user working(Jouni)
+2026-06-16 CSG user working. Next step Irwine start upgrade(Linda)
+2026-06-19 IME installed on no004imeapp
+2026-06-22 Irwine need to copy config(Linda sent mail)" style="left: 1260px; width: 90px; background: linear-gradient(90deg, rgb(34, 197, 94) 0%, rgb(34, 197, 94) 16.6667%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 100%);"><span class="editor-live">2026-08-17 -&gt; 2026-08-21</span></div></div><div class="editor-picker-host"><div class="editor-picker"><label>From<input type="date"></label><label>To<input type="date"></label><button class="editor-mini" type="button">Set dates</button><button class="editor-mini" type="button">Close</button></div></div></div><div class="editor-row"><div class="editor-name-wrap"><div class="editor-name">no05imepapp(Processor node) (PROD) (nor)</div><span class="note-badge" title="RHEL9 ok | Note: 2026-06-09 Order new server ok
+2026-06-09 Order Niam Access (Barkhad) + firewall (Jouni)
+2026-06-11 Firewall order and open, Niam ordered done, Connection doesn't work, PLAZA ticet made by Barkhad. Now i works. Next step make sure CSG user working(Jouni)
+2026-06-16 CSG user working. Next step Irwine start upgrade(Linda)
+2026-06-19 IME installed on no004imeapp
+2026-06-22 Irwine need to copy config(Linda sent mail)" style="display: inline-flex;">N</span><button class="editor-mini" type="button" title="Edit note in row">Note</button></div><div class="editor-track" style="width: 2988px;"><div class="editor-bar" title="Server: no05imepapp(Processor node) (PROD) (nor)
+2026-08-24 -&gt; 2026-08-28
+Upgraded: RHEL9
+Pending: IME V11, Application test, Regression test, IP Swap, Patching
+IP Swap: no05imepapp -&gt; no005imepapp
+Note: 2026-06-09 Order new server ok
+2026-06-09 Order Niam Access (Barkhad) + firewall (Jouni)
+2026-06-11 Firewall order and open, Niam ordered done, Connection doesn't work, PLAZA ticet made by Barkhad. Now i works. Next step make sure CSG user working(Jouni)
+2026-06-16 CSG user working. Next step Irwine start upgrade(Linda)
+2026-06-19 IME installed on no004imeapp
+2026-06-22 Irwine need to copy config(Linda sent mail)" style="left: 1386px; width: 90px; background: linear-gradient(90deg, rgb(34, 197, 94) 0%, rgb(34, 197, 94) 16.6667%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 100%);"><span class="editor-live">2026-08-24 -&gt; 2026-08-28</span></div></div><div class="editor-picker-host"><div class="editor-picker"><label>From<input type="date"></label><label>To<input type="date"></label><button class="editor-mini" type="button">Set dates</button><button class="editor-mini" type="button">Close</button></div></div></div><div class="editor-row"><div class="editor-name-wrap"><div class="editor-name">no06imepapp(Processor node) (PROD) (nor)</div><span class="note-badge" title="Note: This server replace by no007imepapp(Lorenskog site)" style="display: inline-flex;">N</span><button class="editor-mini" type="button" title="Edit note in row">Note</button></div><div class="editor-track" style="width: 2988px;"><div class="editor-bar" title="Server: no06imepapp(Processor node) (PROD) (nor)
+2026-06-08 -&gt; 2026-06-08
+Upgraded: none
+Pending: RHEL9, IME V11, Application test, Regression test, IP Swap, Patching
+Note: This server replace by no007imepapp(Lorenskog site)" style="left: 0px; width: 18px; background: linear-gradient(90deg, rgb(239, 68, 68) 0%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 100%);"><span class="editor-live">2026-06-08 -&gt; 2026-06-08</span></div></div><div class="editor-picker-host"><div class="editor-picker"><label>From<input type="date"></label><label>To<input type="date"></label><button class="editor-mini" type="button">Set dates</button><button class="editor-mini" type="button">Close</button></div></div></div><div class="editor-row"><div class="editor-name-wrap"><div class="editor-name">po200imea21p (PROD) (swe)</div><span class="note-badge" title="Note: 2026-06-09 Order new server for IP swap(Linda)
+2026-06-21 Rekomendera clone av server, snapshot, installera/uppgradera/Swap
+L-A frågar Henrik vad som kan hinnas med innan denna veckas slut" style="display: inline-flex;">N</span><button class="editor-mini" type="button" title="Edit note in row">Note</button></div><div class="editor-track" style="width: 2988px;"><div class="editor-bar" title="Server: po200imea21p (PROD) (swe)
+2026-09-21 -&gt; 2026-09-25
+Upgraded: none
+Pending: RHEL9, IME V11, Application test, Regression test, IP Swap, Patching
+Note: 2026-06-09 Order new server for IP swap(Linda)
+2026-06-21 Rekomendera clone av server, snapshot, installera/uppgradera/Swap
+L-A frågar Henrik vad som kan hinnas med innan denna veckas slut" style="left: 1890px; width: 90px; background: linear-gradient(90deg, rgb(239, 68, 68) 0%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 100%);"><span class="editor-live">2026-09-21 -&gt; 2026-09-25</span></div></div><div class="editor-picker-host"><div class="editor-picker"><label>From<input type="date"></label><label>To<input type="date"></label><button class="editor-mini" type="button">Set dates</button><button class="editor-mini" type="button">Close</button></div></div></div><div class="editor-row"><div class="editor-name-wrap"><div class="editor-name">po200imea21t (TEST) (swe)</div><span class="note-badge" title="Note: 2026-06-09 Order new server for IP swap(Linda)
+2026-06-10 New server ordered (po200imea23t)
+2026-06-21 Rekomendera clone av server, snapshot, installera/uppgradera/Swap
+L-A frågar Henrik vad som kan hinnas med innan denna veckas slut
+2026-06-21 Management ip: 10.130.37.203  Server ip: 10.20.226.111
+2026-06-21 OBS! Orginalservern måste stängas ned i ca 3h pga av cloningen." style="display: inline-flex;">N</span><button class="editor-mini" type="button" title="Edit note in row">Note</button></div><div class="editor-track" style="width: 2988px;"><div class="editor-bar" title="Server: po200imea21t (TEST) (swe)
+2026-09-07 -&gt; 2026-09-11
+Upgraded: none
+Pending: RHEL9, IME V11, Application test, Regression test, IP Swap, Patching
+IP Swap: po200imea21t -&gt; po200imea23t
+Note: 2026-06-09 Order new server for IP swap(Linda)
+2026-06-10 New server ordered (po200imea23t)
+2026-06-21 Rekomendera clone av server, snapshot, installera/uppgradera/Swap
+L-A frågar Henrik vad som kan hinnas med innan denna veckas slut
+2026-06-21 Management ip: 10.130.37.203  Server ip: 10.20.226.111
+2026-06-21 OBS! Orginalservern måste stängas ned i ca 3h pga av cloningen." style="left: 1638px; width: 90px; background: linear-gradient(90deg, rgb(239, 68, 68) 0%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 100%);"><span class="editor-live">2026-09-07 -&gt; 2026-09-11</span></div></div><div class="editor-picker-host"><div class="editor-picker"><label>From<input type="date"></label><label>To<input type="date"></label><button class="editor-mini" type="button">Set dates</button><button class="editor-mini" type="button">Close</button></div></div></div><div class="editor-row"><div class="editor-name-wrap"><div class="editor-name">po200imea22p (PROD) (swe)</div><span class="note-badge" title="Note: 2026-06-09 Order new server for IP swap(Linda)
+2026-06-21 Rekomendera clone av server, snapshot, installera/uppgradera/Swap
+L-A frågar Henrik vad som kan hinnas med innan denna veckas slut" style="display: inline-flex;">N</span><button class="editor-mini" type="button" title="Edit note in row">Note</button></div><div class="editor-track" style="width: 2988px;"><div class="editor-bar" title="Server: po200imea22p (PROD) (swe)
+2026-09-21 -&gt; 2026-09-25
+Upgraded: none
+Pending: RHEL9, IME V11, Application test, Regression test, IP Swap, Patching
+Note: 2026-06-09 Order new server for IP swap(Linda)
+2026-06-21 Rekomendera clone av server, snapshot, installera/uppgradera/Swap
+L-A frågar Henrik vad som kan hinnas med innan denna veckas slut" style="left: 1890px; width: 90px; background: linear-gradient(90deg, rgb(239, 68, 68) 0%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 100%);"><span class="editor-live">2026-09-21 -&gt; 2026-09-25</span></div></div><div class="editor-picker-host"><div class="editor-picker"><label>From<input type="date"></label><label>To<input type="date"></label><button class="editor-mini" type="button">Set dates</button><button class="editor-mini" type="button">Close</button></div></div></div><div class="editor-row"><div class="editor-name-wrap"><div class="editor-name">sx100ime521t (TEST) (swe)</div><span class="note-badge" title="Note: 2026-06-09 Order new server for IP swap(Linda)
+2026-06-11 New server ordered" style="display: inline-flex;">N</span><button class="editor-mini" type="button" title="Edit note in row">Note</button></div><div class="editor-track" style="width: 2988px;"><div class="editor-bar" title="Server: sx100ime521t (TEST) (swe)
+2026-09-07 -&gt; 2026-09-11
+Upgraded: none
+Pending: RHEL9, IME V11, Application test, Regression test, IP Swap, Patching
+IP Swap: sx100ime521t -&gt; sx100ime522t
+Note: 2026-06-09 Order new server for IP swap(Linda)
+2026-06-11 New server ordered" style="left: 1638px; width: 90px; background: linear-gradient(90deg, rgb(239, 68, 68) 0%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 100%);"><span class="editor-live">2026-09-07 -&gt; 2026-09-11</span></div></div><div class="editor-picker-host"><div class="editor-picker"><label>From<input type="date"></label><label>To<input type="date"></label><button class="editor-mini" type="button">Set dates</button><button class="editor-mini" type="button">Close</button></div></div></div><div class="editor-row"><div class="editor-name-wrap"><div class="editor-name">sx100imeb02t (TEST) (swe)</div><span class="note-badge" title="Note: 2026-06-09 Order new server for IP swap(Linda)
+2026-06-11 New server ordered
+2026-06-21 Management ip: 10.130.37.201  Server ip: 10.20.226.109" style="display: inline-flex;">N</span><button class="editor-mini" type="button" title="Edit note in row">Note</button></div><div class="editor-track" style="width: 2988px;"><div class="editor-bar" title="Server: sx100imeb02t (TEST) (swe)
+2026-08-17 -&gt; 2026-08-21
+Upgraded: none
+Pending: RHEL9, IME V11, Application test, Regression test, IP Swap, Patching
+IP Swap: sx100imeb02t -&gt; sx100imeb09t
+Note: 2026-06-09 Order new server for IP swap(Linda)
+2026-06-11 New server ordered
+2026-06-21 Management ip: 10.130.37.201  Server ip: 10.20.226.109" style="left: 1260px; width: 90px; background: linear-gradient(90deg, rgb(239, 68, 68) 0%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 100%);"><span class="editor-live">2026-08-17 -&gt; 2026-08-21</span></div></div><div class="editor-picker-host"><div class="editor-picker"><label>From<input type="date"></label><label>To<input type="date"></label><button class="editor-mini" type="button">Set dates</button><button class="editor-mini" type="button">Close</button></div></div></div><div class="editor-row"><div class="editor-name-wrap"><div class="editor-name">sx100imebc01p (PROD) (swe)</div><span class="note-badge" title="Note: 2026-06-09 Order new server for IP swap(Linda)
+2026-06-11 New server ordered
+2026-06-21 Management ip: 10.130.37.199  Server ip: 10.20.226.75" style="display: inline-flex;">N</span><button class="editor-mini" type="button" title="Edit note in row">Note</button></div><div class="editor-track" style="width: 2988px;"><div class="editor-bar" title="Server: sx100imebc01p (PROD) (swe)
+2026-09-14 -&gt; 2026-09-18
+Upgraded: none
+Pending: RHEL9, IME V11, Application test, Regression test, IP Swap, Patching
+IP Swap: sx100imebc01p -&gt; sx100imebc02p
+Note: 2026-06-09 Order new server for IP swap(Linda)
+2026-06-11 New server ordered
+2026-06-21 Management ip: 10.130.37.199  Server ip: 10.20.226.75" style="left: 1764px; width: 90px; background: linear-gradient(90deg, rgb(239, 68, 68) 0%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 100%);"><span class="editor-live">2026-09-14 -&gt; 2026-09-18</span></div></div><div class="editor-picker-host"><div class="editor-picker"><label>From<input type="date"></label><label>To<input type="date"></label><button class="editor-mini" type="button">Set dates</button><button class="editor-mini" type="button">Close</button></div></div></div><div class="editor-row"><div class="editor-name-wrap"><div class="editor-name">sx100imeims01p (PROD) (swe)</div><span class="note-badge" title="Note: 2026-06-09 Order new server for IP swap(Linda)
+2026-06-11 New server ordered
+2026-06-21 Management ip: 10.130.37.200  Server ip: 10.20.226.76" style="display: inline-flex;">N</span><button class="editor-mini" type="button" title="Edit note in row">Note</button></div><div class="editor-track" style="width: 2988px;"><div class="editor-bar" title="Server: sx100imeims01p (PROD) (swe)
+2026-08-24 -&gt; 2026-08-28
+Upgraded: none
+Pending: RHEL9, IME V11, Application test, Regression test, IP Swap, Patching
+IP Swap: sx100imeims01p -&gt; sx100imeims02p
+Note: 2026-06-09 Order new server for IP swap(Linda)
+2026-06-11 New server ordered
+2026-06-21 Management ip: 10.130.37.200  Server ip: 10.20.226.76" style="left: 1386px; width: 90px; background: linear-gradient(90deg, rgb(239, 68, 68) 0%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 100%);"><span class="editor-live">2026-08-24 -&gt; 2026-08-28</span></div></div><div class="editor-picker-host"><div class="editor-picker"><label>From<input type="date"></label><label>To<input type="date"></label><button class="editor-mini" type="button">Set dates</button><button class="editor-mini" type="button">Close</button></div></div></div><div class="editor-row"><div class="editor-name-wrap"><div class="editor-name">sx100imeims02t (TEST) (swe)</div><span class="note-badge" title="Note: 2026-06-09 Order new server for IP swap(Linda)
+2026-06-11 New server ordered
+2026-06-21 Management ip: 10.130.37.204  Server ip: 10.20.226.112" style="display: inline-flex;">N</span><button class="editor-mini" type="button" title="Edit note in row">Note</button></div><div class="editor-track" style="width: 2988px;"><div class="editor-bar" title="Server: sx100imeims02t (TEST) (swe)
+2026-09-07 -&gt; 2026-09-11
+Upgraded: none
+Pending: RHEL9, IME V11, Application test, Regression test, IP Swap, Patching
+IP Swap: sx100imeims02t -&gt; sx100imeims07t
+Note: 2026-06-09 Order new server for IP swap(Linda)
+2026-06-11 New server ordered
+2026-06-21 Management ip: 10.130.37.204  Server ip: 10.20.226.112" style="left: 1638px; width: 90px; background: linear-gradient(90deg, rgb(239, 68, 68) 0%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 100%);"><span class="editor-live">2026-09-07 -&gt; 2026-09-11</span></div></div><div class="editor-picker-host"><div class="editor-picker"><label>From<input type="date"></label><label>To<input type="date"></label><button class="editor-mini" type="button">Set dates</button><button class="editor-mini" type="button">Close</button></div></div></div><div class="editor-row"><div class="editor-name-wrap"><div class="editor-name">sx100imem01p (PROD) (swe)</div><span class="note-badge" title="Note: 2026-06-09 Order new server for IP swap(Linda)
+New server ordered but only 8 CPU aviable we have 20 CPU existing
+2026-06-17 Redhat installation ordered by LA on sx100imem02p" style="display: inline-flex;">N</span><button class="editor-mini" type="button" title="Edit note in row">Note</button></div><div class="editor-track" style="width: 2988px;"><div class="editor-bar" title="Server: sx100imem01p (PROD) (swe)
+2026-09-14 -&gt; 2026-09-18
+Upgraded: none
+Pending: RHEL9, IME V11, Application test, Regression test, IP Swap, Patching
+IP Swap: sx100imem01p -&gt; sx100imem02p
+Note: 2026-06-09 Order new server for IP swap(Linda)
+New server ordered but only 8 CPU aviable we have 20 CPU existing
+2026-06-17 Redhat installation ordered by LA on sx100imem02p" style="left: 1764px; width: 90px; background: linear-gradient(90deg, rgb(239, 68, 68) 0%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 100%);"><span class="editor-live">2026-09-14 -&gt; 2026-09-18</span></div></div><div class="editor-picker-host"><div class="editor-picker"><label>From<input type="date"></label><label>To<input type="date"></label><button class="editor-mini" type="button">Set dates</button><button class="editor-mini" type="button">Close</button></div></div></div><div class="editor-row"><div class="editor-name-wrap"><div class="editor-name">sx100imem01t (TEST) (swe)</div><span class="note-badge" title="Note: 2026-06-09 Order new server for IP swap(Linda)
+2026-06-11 New server ordered
+2026-06-21 Management ip: 10.130.37.202  Server ip: 10.20.226.110" style="display: inline-flex;">N</span><button class="editor-mini" type="button" title="Edit note in row">Note</button></div><div class="editor-track" style="width: 2988px;"><div class="editor-bar" title="Server: sx100imem01t (TEST) (swe)
+2026-09-07 -&gt; 2026-09-11
+Upgraded: none
+Pending: RHEL9, IME V11, Application test, Regression test, IP Swap, Patching
+IP Swap: sx100imem01t -&gt; sx100imem08t
+Note: 2026-06-09 Order new server for IP swap(Linda)
+2026-06-11 New server ordered
+2026-06-21 Management ip: 10.130.37.202  Server ip: 10.20.226.110" style="left: 1638px; width: 90px; background: linear-gradient(90deg, rgb(239, 68, 68) 0%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 100%);"><span class="editor-live">2026-09-07 -&gt; 2026-09-11</span></div></div><div class="editor-picker-host"><div class="editor-picker"><label>From<input type="date"></label><label>To<input type="date"></label><button class="editor-mini" type="button">Set dates</button><button class="editor-mini" type="button">Close</button></div></div></div><div class="editor-row"><div class="editor-name-wrap"><div class="editor-name">sx100imenmf01p (PROD) (swe)</div><span class="note-badge" title="Note: 2026-06-09 Order new server for IP swap(Linda)
+2026-06-11 New server ordered
+2026-06-21 Management ip: 10.130.37.198  Server ip: 10.20.226.74" style="display: inline-flex;">N</span><button class="editor-mini" type="button" title="Edit note in row">Note</button></div><div class="editor-track" style="width: 2988px;"><div class="editor-bar" title="Server: sx100imenmf01p (PROD) (swe)
+2026-08-24 -&gt; 2026-08-28
+Upgraded: none
+Pending: RHEL9, IME V11, Application test, Regression test, IP Swap, Patching
+IP Swap: sx100imenmf01p -&gt; sx100imenmf02p
+Note: 2026-06-09 Order new server for IP swap(Linda)
+2026-06-11 New server ordered
+2026-06-21 Management ip: 10.130.37.198  Server ip: 10.20.226.74" style="left: 1386px; width: 90px; background: linear-gradient(90deg, rgb(239, 68, 68) 0%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 100%);"><span class="editor-live">2026-08-24 -&gt; 2026-08-28</span></div></div><div class="editor-picker-host"><div class="editor-picker"><label>From<input type="date"></label><label>To<input type="date"></label><button class="editor-mini" type="button">Set dates</button><button class="editor-mini" type="button">Close</button></div></div></div><div class="editor-row"><div class="editor-name-wrap"><div class="editor-name">ime04hki-coll1 (PROD) (fin)</div><span class="note-badge" title="Server has a note" style="display: none;">N</span><button class="editor-mini" type="button" title="Edit note in row">Note</button></div><div class="editor-track" style="width: 2988px;"><div class="editor-bar" title="Server: ime04hki-coll1 (PROD) (fin)
+2026-10-19 -&gt; 2026-10-23
+Upgraded: none
+Pending: RHEL9, IME V11, Application test, Regression test, IP Swap, Patching" style="left: 2394px; width: 90px; background: linear-gradient(90deg, rgb(239, 68, 68) 0%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 100%);"><span class="editor-live">2026-10-19 -&gt; 2026-10-23</span></div></div><div class="editor-picker-host"><div class="editor-picker"><label>From<input type="date"></label><label>To<input type="date"></label><button class="editor-mini" type="button">Set dates</button><button class="editor-mini" type="button">Close</button></div></div></div><div class="editor-row"><div class="editor-name-wrap"><div class="editor-name">ime04jkl-coll2 (PROD) (fin)</div><span class="note-badge" title="Server has a note" style="display: none;">N</span><button class="editor-mini" type="button" title="Edit note in row">Note</button></div><div class="editor-track" style="width: 2988px;"><div class="editor-bar" title="Server: ime04jkl-coll2 (PROD) (fin)
+2026-10-19 -&gt; 2026-10-23
+Upgraded: none
+Pending: RHEL9, IME V11, Application test, Regression test, IP Swap, Patching" style="left: 2394px; width: 90px; background: linear-gradient(90deg, rgb(239, 68, 68) 0%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 100%);"><span class="editor-live">2026-10-19 -&gt; 2026-10-23</span></div></div><div class="editor-picker-host"><div class="editor-picker"><label>From<input type="date"></label><label>To<input type="date"></label><button class="editor-mini" type="button">Set dates</button><button class="editor-mini" type="button">Close</button></div></div></div><div class="editor-row"><div class="editor-name-wrap"><div class="editor-name">ol000imefi (TEST) (fin)</div><span class="note-badge" title="Note: Go live with 3 different production environments." style="display: inline-flex;">N</span><button class="editor-mini" type="button" title="Edit note in row">Note</button></div><div class="editor-track" style="width: 2988px;"><div class="editor-bar" title="Server: ol000imefi (TEST) (fin)
+2026-11-09 -&gt; 2026-11-13
+Upgraded: none
+Pending: RHEL9, IME V11, Application test, Regression test, IP Swap, Patching
+Note: Go live with 3 different production environments." style="left: 2772px; width: 90px; background: linear-gradient(90deg, rgb(239, 68, 68) 0%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 100%);"><span class="editor-live">2026-11-09 -&gt; 2026-11-13</span></div></div><div class="editor-picker-host"><div class="editor-picker"><label>From<input type="date"></label><label>To<input type="date"></label><button class="editor-mini" type="button">Set dates</button><button class="editor-mini" type="button">Close</button></div></div></div><div class="editor-row"><div class="editor-name-wrap"><div class="editor-name">ol000imefi (Active Mediation) (TEST) (fin)</div><span class="note-badge" title="RHEL9 ok | IME V11 ok | Patching ok | Note: Same as ol000mefi &quot;two instaces&quot;
+Can be removed replace with ol100mefi?" style="display: inline-flex;">N</span><button class="editor-mini" type="button" title="Edit note in row">Note</button></div><div class="editor-track" style="width: 2988px;"><div class="editor-bar" title="Server: ol000imefi (Active Mediation) (TEST) (fin)
+2026-06-08 -&gt; 2026-06-08
+Upgraded: RHEL9, IME V11, Application test, Regression test, IP Swap, Patching
+Pending: none
+Note: Same as ol000mefi &quot;two instaces&quot;
+Can be removed replace with ol100mefi?" style="left: 0px; width: 18px; background: linear-gradient(90deg, rgb(34, 197, 94) 0%, rgb(34, 197, 94) 16.6667%, rgb(34, 197, 94) 16.6667%, rgb(34, 197, 94) 33.3333%, rgb(34, 197, 94) 33.3333%, rgb(34, 197, 94) 50%, rgb(34, 197, 94) 50%, rgb(34, 197, 94) 66.6667%, rgb(34, 197, 94) 66.6667%, rgb(34, 197, 94) 83.3333%, rgb(34, 197, 94) 83.3333%, rgb(34, 197, 94) 100%);"><span class="editor-live">2026-06-08 -&gt; 2026-06-08</span></div></div><div class="editor-picker-host"><div class="editor-picker"><label>From<input type="date"></label><label>To<input type="date"></label><button class="editor-mini" type="button">Set dates</button><button class="editor-mini" type="button">Close</button></div></div></div><div class="editor-row"><div class="editor-name-wrap"><div class="editor-name">ol001imefi (PROD) (fin)</div><span class="note-badge" title="Note: How IP swich work?" style="display: inline-flex;">N</span><button class="editor-mini" type="button" title="Edit note in row">Note</button></div><div class="editor-track" style="width: 2988px;"><div class="editor-bar" title="Server: ol001imefi (PROD) (fin)
+2026-11-16 -&gt; 2026-11-20
+Upgraded: none
+Pending: RHEL9, IME V11, Application test, Regression test, IP Swap, Patching
+Note: How IP swich work?" style="left: 2898px; width: 90px; background: linear-gradient(90deg, rgb(239, 68, 68) 0%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 100%);"><span class="editor-live">2026-11-16 -&gt; 2026-11-20</span></div></div><div class="editor-picker-host"><div class="editor-picker"><label>From<input type="date"></label><label>To<input type="date"></label><button class="editor-mini" type="button">Set dates</button><button class="editor-mini" type="button">Close</button></div></div></div><div class="editor-row"><div class="editor-name-wrap"><div class="editor-name">ol002imefi (PROD) (fin)</div><span class="note-badge" title="Note: How IP swich work?" style="display: inline-flex;">N</span><button class="editor-mini" type="button" title="Edit note in row">Note</button></div><div class="editor-track" style="width: 2988px;"><div class="editor-bar" title="Server: ol002imefi (PROD) (fin)
+2026-11-16 -&gt; 2026-11-20
+Upgraded: none
+Pending: RHEL9, IME V11, Application test, Regression test, IP Swap, Patching
+Note: How IP swich work?" style="left: 2898px; width: 90px; background: linear-gradient(90deg, rgb(239, 68, 68) 0%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 100%);"><span class="editor-live">2026-11-16 -&gt; 2026-11-20</span></div></div><div class="editor-picker-host"><div class="editor-picker"><label>From<input type="date"></label><label>To<input type="date"></label><button class="editor-mini" type="button">Set dates</button><button class="editor-mini" type="button">Close</button></div></div></div><div class="editor-row"><div class="editor-name-wrap"><div class="editor-name">ol003imefi (PROD) (fin)</div><span class="note-badge" title="RHEL9 ok | Note: Prio 2
+2026-06-08 Irwine can start upgrade. Take care of reflabdata(Linda inform Irwine to start upgrade)" style="display: inline-flex;">N</span><button class="editor-mini" type="button" title="Edit note in row">Note</button></div><div class="editor-track" style="width: 2988px;"><div class="editor-bar" title="Server: ol003imefi (PROD) (fin)
+2026-08-24 -&gt; 2026-08-28
+Upgraded: RHEL9
+Pending: IME V11, Application test, Regression test, IP Swap, Patching
+Note: Prio 2
+2026-06-08 Irwine can start upgrade. Take care of reflabdata(Linda inform Irwine to start upgrade)" style="left: 1386px; width: 90px; background: linear-gradient(90deg, rgb(34, 197, 94) 0%, rgb(34, 197, 94) 16.6667%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 100%);"><span class="editor-live">2026-08-24 -&gt; 2026-08-28</span></div></div><div class="editor-picker-host"><div class="editor-picker"><label>From<input type="date"></label><label>To<input type="date"></label><button class="editor-mini" type="button">Set dates</button><button class="editor-mini" type="button">Close</button></div></div></div><div class="editor-row"><div class="editor-name-wrap"><div class="editor-name">ol009imefi(physical) (PROD) (fin)</div><span class="note-badge" title="Note: IP swap is not an option, In place upgrade" style="display: inline-flex;">N</span><button class="editor-mini" type="button" title="Edit note in row">Note</button></div><div class="editor-track" style="width: 2988px;"><div class="editor-bar" title="Server: ol009imefi(physical) (PROD) (fin)
+2026-11-16 -&gt; 2026-11-20
+Upgraded: none
+Pending: RHEL9, IME V11, Application test, Regression test, IP Swap, Patching
+Note: IP swap is not an option, In place upgrade" style="left: 2898px; width: 90px; background: linear-gradient(90deg, rgb(239, 68, 68) 0%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 100%);"><span class="editor-live">2026-11-16 -&gt; 2026-11-20</span></div></div><div class="editor-picker-host"><div class="editor-picker"><label>From<input type="date"></label><label>To<input type="date"></label><button class="editor-mini" type="button">Set dates</button><button class="editor-mini" type="button">Close</button></div></div></div><div class="editor-row"><div class="editor-name-wrap"><div class="editor-name">ol300imefi (TEST) (fin)</div><span class="note-badge" title="RHEL9 ok | Note: Prio 1
+2026-06-08 Irwine can start upgrade. Take care of reflabdata(Linda inform Irwine to start upgrade)" style="display: inline-flex;">N</span><button class="editor-mini" type="button" title="Edit note in row">Note</button></div><div class="editor-track" style="width: 2988px;"><div class="editor-bar" title="Server: ol300imefi (TEST) (fin)
+2026-06-08 -&gt; 2026-06-12
+Upgraded: RHEL9
+Pending: IME V11, Application test, Regression test, IP Swap, Patching
+Note: Prio 1
+2026-06-08 Irwine can start upgrade. Take care of reflabdata(Linda inform Irwine to start upgrade)" style="left: 0px; width: 90px; background: linear-gradient(90deg, rgb(34, 197, 94) 0%, rgb(34, 197, 94) 16.6667%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 100%);"><span class="editor-live">2026-06-08 -&gt; 2026-06-12</span></div></div><div class="editor-picker-host"><div class="editor-picker"><label>From<input type="date"></label><label>To<input type="date"></label><button class="editor-mini" type="button">Set dates</button><button class="editor-mini" type="button">Close</button></div></div></div><div class="editor-row"><div class="editor-name-wrap"><div class="editor-name">ol900imefi (TEST) (fin)</div><span class="note-badge" title="Note: IP swap is not an option, In place upgrade" style="display: inline-flex;">N</span><button class="editor-mini" type="button" title="Edit note in row">Note</button></div><div class="editor-track" style="width: 2988px;"><div class="editor-bar" title="Server: ol900imefi (TEST) (fin)
+2026-09-07 -&gt; 2026-09-11
+Upgraded: IP Swap
+Pending: RHEL9, IME V11, Application test, Regression test, Patching
+Note: IP swap is not an option, In place upgrade" style="left: 1638px; width: 90px; background: linear-gradient(90deg, rgb(239, 68, 68) 0%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 66.6667%, rgb(34, 197, 94) 66.6667%, rgb(34, 197, 94) 83.3333%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 100%);"><span class="editor-live">2026-09-07 -&gt; 2026-09-11</span></div></div><div class="editor-picker-host"><div class="editor-picker"><label>From<input type="date"></label><label>To<input type="date"></label><button class="editor-mini" type="button">Set dates</button><button class="editor-mini" type="button">Close</button></div></div></div><div class="editor-row"><div class="editor-name-wrap"><div class="editor-name">ime01lt-collector1 (PROD) (ltu)</div><span class="note-badge" title="Server has a note" style="display: none;">N</span><button class="editor-mini" type="button" title="Edit note in row">Note</button></div><div class="editor-track" style="width: 2988px;"><div class="editor-bar" title="Server: ime01lt-collector1 (PROD) (ltu)
+2026-10-26 -&gt; 2026-10-30
+Upgraded: none
+Pending: RHEL9, IME V11, Application test, Regression test, IP Swap, Patching" style="left: 2520px; width: 90px; background: linear-gradient(90deg, rgb(239, 68, 68) 0%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 100%);"><span class="editor-live">2026-10-26 -&gt; 2026-10-30</span></div></div><div class="editor-picker-host"><div class="editor-picker"><label>From<input type="date"></label><label>To<input type="date"></label><button class="editor-mini" type="button">Set dates</button><button class="editor-mini" type="button">Close</button></div></div></div><div class="editor-row"><div class="editor-name-wrap"><div class="editor-name">ime02lt-collector2 (PROD) (ltu)</div><span class="note-badge" title="Server has a note" style="display: none;">N</span><button class="editor-mini" type="button" title="Edit note in row">Note</button></div><div class="editor-track" style="width: 2988px;"><div class="editor-bar" title="Server: ime02lt-collector2 (PROD) (ltu)
+2026-10-26 -&gt; 2026-10-30
+Upgraded: none
+Pending: RHEL9, IME V11, Application test, Regression test, IP Swap, Patching" style="left: 2520px; width: 90px; background: linear-gradient(90deg, rgb(239, 68, 68) 0%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 100%);"><span class="editor-live">2026-10-26 -&gt; 2026-10-30</span></div></div><div class="editor-picker-host"><div class="editor-picker"><label>From<input type="date"></label><label>To<input type="date"></label><button class="editor-mini" type="button">Set dates</button><button class="editor-mini" type="button">Close</button></div></div></div><div class="editor-row"><div class="editor-name-wrap"><div class="editor-name">lt001ltimeprd (PROD) (ltu)</div><span class="note-badge" title="Server has a note" style="display: none;">N</span><button class="editor-mini" type="button" title="Edit note in row">Note</button></div><div class="editor-track" style="width: 2988px;"><div class="editor-bar" title="Server: lt001ltimeprd (PROD) (ltu)
+2026-11-16 -&gt; 2026-11-20
+Upgraded: none
+Pending: RHEL9, IME V11, Application test, Regression test, IP Swap, Patching" style="left: 2898px; width: 90px; background: linear-gradient(90deg, rgb(239, 68, 68) 0%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 100%);"><span class="editor-live">2026-11-16 -&gt; 2026-11-20</span></div></div><div class="editor-picker-host"><div class="editor-picker"><label>From<input type="date"></label><label>To<input type="date"></label><button class="editor-mini" type="button">Set dates</button><button class="editor-mini" type="button">Close</button></div></div></div><div class="editor-row"><div class="editor-name-wrap"><div class="editor-name">srv-t-sehan9460as5new (TEST) (ltu)</div><span class="note-badge" title="Note: Inplace upgrade or IP Swap" style="display: inline-flex;">N</span><button class="editor-mini" type="button" title="Edit note in row">Note</button></div><div class="editor-track" style="width: 2988px;"><div class="editor-bar" title="Server: srv-t-sehan9460as5new (TEST) (ltu)
+2026-10-05 -&gt; 2026-10-09
+Upgraded: none
+Pending: RHEL9, IME V11, Application test, Regression test, IP Swap, Patching
+Note: Inplace upgrade or IP Swap" style="left: 2142px; width: 90px; background: linear-gradient(90deg, rgb(239, 68, 68) 0%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 100%);"><span class="editor-live">2026-10-05 -&gt; 2026-10-09</span></div></div><div class="editor-picker-host"><div class="editor-picker"><label>From<input type="date"></label><label>To<input type="date"></label><button class="editor-mini" type="button">Set dates</button><button class="editor-mini" type="button">Close</button></div></div></div><div class="editor-row"><div class="editor-name-wrap"><div class="editor-name">po200imea22t (TEST) (swe)</div><span class="note-badge" title="RHEL9 ok | IME V11 ok | Patching ok | Patch: IME 11.04d | Note: Troubleshoot management(Linda) Irwine couldn't access web gui
+2026-06-09 Test during summersprint 25 june -
+2026-06-11 GUI ok" style="display: inline-flex;">N</span><button class="editor-mini" type="button" title="Edit note in row">Note</button></div><div class="editor-track" style="width: 2988px;"><div class="editor-bar" title="Server: po200imea22t (TEST) (swe)
+2026-06-08 -&gt; 2026-06-08
+Upgraded: RHEL9, IME V11, IP Swap, Patching
+Pending: Application test, Regression test
+Patch number: IME 11.04d
+Note: Troubleshoot management(Linda) Irwine couldn't access web gui
+2026-06-09 Test during summersprint 25 june -
+2026-06-11 GUI ok" style="left: 0px; width: 18px; background: linear-gradient(90deg, rgb(34, 197, 94) 0%, rgb(34, 197, 94) 16.6667%, rgb(34, 197, 94) 16.6667%, rgb(34, 197, 94) 33.3333%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 66.6667%, rgb(34, 197, 94) 66.6667%, rgb(34, 197, 94) 83.3333%, rgb(34, 197, 94) 83.3333%, rgb(34, 197, 94) 100%);"><span class="editor-live">2026-06-08 -&gt; 2026-06-08</span></div></div><div class="editor-picker-host"><div class="editor-picker"><label>From<input type="date"></label><label>To<input type="date"></label><button class="editor-mini" type="button">Set dates</button><button class="editor-mini" type="button">Close</button></div></div></div><div class="editor-row"><div class="editor-name-wrap"><div class="editor-name">sx100imem03t (TEST) (swe)</div><span class="note-badge" title="RHEL9 ok | IME V11 ok | Patching ok | Patch: IME 11.04d | Note: Troubleshoot management(Linda) Irwine couldn't access web gui
+2026-06-09 Test during summersprint 25 june -
+2026-06-11 GUI ok" style="display: inline-flex;">N</span><button class="editor-mini" type="button" title="Edit note in row">Note</button></div><div class="editor-track" style="width: 2988px;"><div class="editor-bar" title="Server: sx100imem03t (TEST) (swe)
+2026-06-08 -&gt; 2026-06-08
+Upgraded: RHEL9, IME V11, IP Swap, Patching
+Pending: Application test, Regression test
+Patch number: IME 11.04d
+Note: Troubleshoot management(Linda) Irwine couldn't access web gui
+2026-06-09 Test during summersprint 25 june -
+2026-06-11 GUI ok" style="left: 0px; width: 18px; background: linear-gradient(90deg, rgb(34, 197, 94) 0%, rgb(34, 197, 94) 16.6667%, rgb(34, 197, 94) 16.6667%, rgb(34, 197, 94) 33.3333%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 66.6667%, rgb(34, 197, 94) 66.6667%, rgb(34, 197, 94) 83.3333%, rgb(34, 197, 94) 83.3333%, rgb(34, 197, 94) 100%);"><span class="editor-live">2026-06-08 -&gt; 2026-06-08</span></div></div><div class="editor-picker-host"><div class="editor-picker"><label>From<input type="date"></label><label>To<input type="date"></label><button class="editor-mini" type="button">Set dates</button><button class="editor-mini" type="button">Close</button></div></div></div><div class="editor-row"><div class="editor-name-wrap"><div class="editor-name">sx100imem05t (TEST) (swe)</div><span class="note-badge" title="Note: Close down replaced by po200imea06t" style="display: inline-flex;">N</span><button class="editor-mini" type="button" title="Edit note in row">Note</button></div><div class="editor-track" style="width: 2988px;"><div class="editor-bar" title="Server: sx100imem05t (TEST) (swe)
+2026-06-08 -&gt; 2026-06-08
+Upgraded: none
+Pending: RHEL9, IME V11, Application test, Regression test, IP Swap, Patching
+Note: Close down replaced by po200imea06t" style="left: 0px; width: 18px; background: linear-gradient(90deg, rgb(239, 68, 68) 0%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 100%);"><span class="editor-live">2026-06-08 -&gt; 2026-06-08</span></div></div><div class="editor-picker-host"><div class="editor-picker"><label>From<input type="date"></label><label>To<input type="date"></label><button class="editor-mini" type="button">Set dates</button><button class="editor-mini" type="button">Close</button></div></div></div><div class="editor-row"><div class="editor-name-wrap"><div class="editor-name">po200imea06t (TEST) (swe)</div><span class="note-badge" title="RHEL9 ok | IME V11 ok | Patching ok | Patch: IME 11.04d | Note: Troubleshoot management(Linda) Irwine couldn't access web gui
+2026-06-09 Test during summersprint 25 june -
+2026-06-11 GUI ok" style="display: inline-flex;">N</span><button class="editor-mini" type="button" title="Edit note in row">Note</button></div><div class="editor-track" style="width: 2988px;"><div class="editor-bar" title="Server: po200imea06t (TEST) (swe)
+2026-06-08 -&gt; 2026-06-08
+Upgraded: RHEL9, IME V11, IP Swap, Patching
+Pending: Application test, Regression test
+Patch number: IME 11.04d
+Note: Troubleshoot management(Linda) Irwine couldn't access web gui
+2026-06-09 Test during summersprint 25 june -
+2026-06-11 GUI ok" style="left: 0px; width: 18px; background: linear-gradient(90deg, rgb(34, 197, 94) 0%, rgb(34, 197, 94) 16.6667%, rgb(34, 197, 94) 16.6667%, rgb(34, 197, 94) 33.3333%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 66.6667%, rgb(34, 197, 94) 66.6667%, rgb(34, 197, 94) 83.3333%, rgb(34, 197, 94) 83.3333%, rgb(34, 197, 94) 100%);"><span class="editor-live">2026-06-08 -&gt; 2026-06-08</span></div></div><div class="editor-picker-host"><div class="editor-picker"><label>From<input type="date"></label><label>To<input type="date"></label><button class="editor-mini" type="button">Set dates</button><button class="editor-mini" type="button">Close</button></div></div></div><div class="editor-row"><div class="editor-name-wrap"><div class="editor-name">sx100imenmf04t (TEST) (swe)</div><span class="note-badge" title="RHEL9 ok | IME V11 ok | Patching ok | Patch: IME 11.04d | Note: Troubleshoot management(Linda) Irwine couldn't access web gui
+2026-06-09 Test during summersprint 25 june -
+2026-06-11 GUI ok" style="display: inline-flex;">N</span><button class="editor-mini" type="button" title="Edit note in row">Note</button></div><div class="editor-track" style="width: 2988px;"><div class="editor-bar" title="Server: sx100imenmf04t (TEST) (swe)
+2026-06-08 -&gt; 2026-06-08
+Upgraded: RHEL9, IME V11, IP Swap, Patching
+Pending: Application test, Regression test
+Patch number: IME 11.04d
+Note: Troubleshoot management(Linda) Irwine couldn't access web gui
+2026-06-09 Test during summersprint 25 june -
+2026-06-11 GUI ok" style="left: 0px; width: 18px; background: linear-gradient(90deg, rgb(34, 197, 94) 0%, rgb(34, 197, 94) 16.6667%, rgb(34, 197, 94) 16.6667%, rgb(34, 197, 94) 33.3333%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 66.6667%, rgb(34, 197, 94) 66.6667%, rgb(34, 197, 94) 83.3333%, rgb(34, 197, 94) 83.3333%, rgb(34, 197, 94) 100%);"><span class="editor-live">2026-06-08 -&gt; 2026-06-08</span></div></div><div class="editor-picker-host"><div class="editor-picker"><label>From<input type="date"></label><label>To<input type="date"></label><button class="editor-mini" type="button">Set dates</button><button class="editor-mini" type="button">Close</button></div></div></div><div class="editor-row"><div class="editor-name-wrap"><div class="editor-name">no03imetapp (TEST) (nor)</div><span class="note-badge" title="RHEL9 ok | IME V11 ok | Patching ok | Patch: IME 11.04d | Note: 2026-06-08 Tiago working in regresssiontesting
+2026-06-08 Andrew start appliacation test week 24
+2026-06-16 Test done 2 minor bugs found. ONE bigger &quot;bug&quot; listing files. Reported to CSG" style="display: inline-flex;">N</span><button class="editor-mini" type="button" title="Edit note in row">Note</button></div><div class="editor-track" style="width: 2988px;"><div class="editor-bar" title="Server: no03imetapp (TEST) (nor)
+2026-06-08 -&gt; 2026-06-12
+Upgraded: RHEL9, IME V11, IP Swap, Patching
+Pending: Application test, Regression test
+Patch number: IME 11.04d
+Note: 2026-06-08 Tiago working in regresssiontesting
+2026-06-08 Andrew start appliacation test week 24
+2026-06-16 Test done 2 minor bugs found. ONE bigger &quot;bug&quot; listing files. Reported to CSG" style="left: 0px; width: 90px; background: linear-gradient(90deg, rgb(34, 197, 94) 0%, rgb(34, 197, 94) 16.6667%, rgb(34, 197, 94) 16.6667%, rgb(34, 197, 94) 33.3333%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 66.6667%, rgb(34, 197, 94) 66.6667%, rgb(34, 197, 94) 83.3333%, rgb(34, 197, 94) 83.3333%, rgb(34, 197, 94) 100%);"><span class="editor-live">2026-06-08 -&gt; 2026-06-12</span></div></div><div class="editor-picker-host"><div class="editor-picker"><label>From<input type="date"></label><label>To<input type="date"></label><button class="editor-mini" type="button">Set dates</button><button class="editor-mini" type="button">Close</button></div></div></div><div class="editor-row"><div class="editor-name-wrap"><div class="editor-name">na000ltimestg (TEST) (ltu)</div><span class="note-badge" title="Note: Inplace upgrade or IP Swap" style="display: inline-flex;">N</span><button class="editor-mini" type="button" title="Edit note in row">Note</button></div><div class="editor-track" style="width: 2988px;"><div class="editor-bar" title="Server: na000ltimestg (TEST) (ltu)
+2026-10-05 -&gt; 2026-10-09
+Upgraded: none
+Pending: RHEL9, IME V11, Application test, Regression test, IP Swap, Patching
+Note: Inplace upgrade or IP Swap" style="left: 2142px; width: 90px; background: linear-gradient(90deg, rgb(239, 68, 68) 0%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 100%);"><span class="editor-live">2026-10-05 -&gt; 2026-10-09</span></div></div><div class="editor-picker-host"><div class="editor-picker"><label>From<input type="date"></label><label>To<input type="date"></label><button class="editor-mini" type="button">Set dates</button><button class="editor-mini" type="button">Close</button></div></div></div><div class="editor-row"><div class="editor-name-wrap"><div class="editor-name">sehan9460as5new (TEST) (ltu)</div><span class="note-badge" title="RHEL9 ok | IME V11 ok | Patching ok | Note: Decom" style="display: inline-flex;">N</span><button class="editor-mini" type="button" title="Edit note in row">Note</button></div><div class="editor-track" style="width: 2988px;"><div class="editor-bar" title="Server: sehan9460as5new (TEST) (ltu)
+2026-06-08 -&gt; 2026-06-08
+Upgraded: RHEL9, IME V11, Application test, Regression test, IP Swap, Patching
+Pending: none
+Note: Decom" style="left: 0px; width: 18px; background: linear-gradient(90deg, rgb(34, 197, 94) 0%, rgb(34, 197, 94) 16.6667%, rgb(34, 197, 94) 16.6667%, rgb(34, 197, 94) 33.3333%, rgb(34, 197, 94) 33.3333%, rgb(34, 197, 94) 50%, rgb(34, 197, 94) 50%, rgb(34, 197, 94) 66.6667%, rgb(34, 197, 94) 66.6667%, rgb(34, 197, 94) 83.3333%, rgb(34, 197, 94) 83.3333%, rgb(34, 197, 94) 100%);"><span class="editor-live">2026-06-08 -&gt; 2026-06-08</span></div></div><div class="editor-picker-host"><div class="editor-picker"><label>From<input type="date"></label><label>To<input type="date"></label><button class="editor-mini" type="button">Set dates</button><button class="editor-mini" type="button">Close</button></div></div></div><div class="editor-row"><div class="editor-name-wrap"><div class="editor-name">tb-ime02no (TEST) (nor)</div><span class="note-badge" title="RHEL9 ok | IME V11 ok | Patching ok | Patch: IME 11.04d | Note: 2026-06-08 Andrew start appliacation test week 24
+2026-06-16 Test done 2 minor bugs found. ONE bigger &quot;bug&quot; listing files. Reported to CSG" style="display: inline-flex;">N</span><button class="editor-mini" type="button" title="Edit note in row">Note</button></div><div class="editor-track" style="width: 2988px;"><div class="editor-bar" title="Server: tb-ime02no (TEST) (nor)
+2026-06-08 -&gt; 2026-06-12
+Upgraded: RHEL9, IME V11, IP Swap, Patching
+Pending: Application test, Regression test
+Patch number: IME 11.04d
+Note: 2026-06-08 Andrew start appliacation test week 24
+2026-06-16 Test done 2 minor bugs found. ONE bigger &quot;bug&quot; listing files. Reported to CSG" style="left: 0px; width: 90px; background: linear-gradient(90deg, rgb(34, 197, 94) 0%, rgb(34, 197, 94) 16.6667%, rgb(34, 197, 94) 16.6667%, rgb(34, 197, 94) 33.3333%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 66.6667%, rgb(34, 197, 94) 66.6667%, rgb(34, 197, 94) 83.3333%, rgb(34, 197, 94) 83.3333%, rgb(34, 197, 94) 100%);"><span class="editor-live">2026-06-08 -&gt; 2026-06-12</span></div></div><div class="editor-picker-host"><div class="editor-picker"><label>From<input type="date"></label><label>To<input type="date"></label><button class="editor-mini" type="button">Set dates</button><button class="editor-mini" type="button">Close</button></div></div></div><div class="editor-row"><div class="editor-name-wrap"><div class="editor-name">no007imepapp (PROD) (nor)</div><span class="note-badge" title="Note: This server replace no06imepapp on a new site Lorenskog. NO IP swap is possible diffirent sites
+2026-06-08 Barkhad work with FW openings
+2026-06-11 Firewall order and open, Niam ordered done, Connection doesn't work, PLAZA ticet made by Barkhad.
+2026-06-16 Connection issues under investigation
+2026-06-21 CSG user ok and work(Jouni inform Irwine)" style="display: inline-flex;">N</span><button class="editor-mini" type="button" title="Edit note in row">Note</button></div><div class="editor-track" style="width: 2988px;"><div class="editor-bar" title="Server: no007imepapp (PROD) (nor)
+2026-08-24 -&gt; 2026-08-28
+Upgraded: none
+Pending: RHEL9, IME V11, Application test, Regression test, IP Swap, Patching
+Note: This server replace no06imepapp on a new site Lorenskog. NO IP swap is possible diffirent sites
+2026-06-08 Barkhad work with FW openings
+2026-06-11 Firewall order and open, Niam ordered done, Connection doesn't work, PLAZA ticet made by Barkhad.
+2026-06-16 Connection issues under investigation
+2026-06-21 CSG user ok and work(Jouni inform Irwine)" style="left: 1386px; width: 90px; background: linear-gradient(90deg, rgb(239, 68, 68) 0%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 16.6667%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 33.3333%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 50%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 66.6667%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 83.3333%, rgb(239, 68, 68) 100%);"><span class="editor-live">2026-08-24 -&gt; 2026-08-28</span></div></div><div class="editor-picker-host"><div class="editor-picker"><label>From<input type="date"></label><label>To<input type="date"></label><button class="editor-mini" type="button">Set dates</button><button class="editor-mini" type="button">Close</button></div></div></div></div>
+        <div id="noteModalBackdrop" class="note-modal-backdrop" aria-hidden="true">
+          <div class="note-modal" role="dialog" aria-modal="true" aria-labelledby="noteModalTitle">
+            <h3 id="noteModalTitle">Note</h3>
+            <div class="note-modal-grid">
+              <div class="note-check-row">
+                <label><input id="noteRhelOk" type="checkbox"> RHEL9 ok</label>
+                <label><input id="noteImeOk" type="checkbox"> IME V11 ok</label>
+                <label><input id="noteAppTestOk" type="checkbox"> Application test
+                  ok</label>
+                <label><input id="noteRegressionTestOk" type="checkbox">
+                  Regression test ok</label>
+                <label><input id="noteIpSwapOk" type="checkbox"> IP Swap ok</label>
+                <label><input id="notePatchOk" type="checkbox"> Patching ok</label>
+              </div>
+              <input id="noteIpSwapStartDate" type="date" placeholder="IP Swap start date">
+              <input id="noteIpSwapEndDate" type="date" placeholder="IP Swap end date">
+              <input id="noteIpSwapFrom" type="text" placeholder="Swap from server">
+              <input id="noteIpSwapTo" type="text" placeholder="Swap to server">
+              <input id="notePatchNumber" type="text" placeholder="Patch number">
+            </div>
+            <textarea id="noteModalInput" placeholder="Write a note for the server..."></textarea>
+            <div class="note-modal-actions">
+              <button id="noteModalClear" class="btn-secondary" type="button">
+                Clear
+              </button>
+              <button id="noteModalCancel" class="btn-secondary" type="button">
+                Close
+              </button>
+              <button id="noteModalSave" class="btn-secondary" type="button">
+                Save
+              </button>
+            </div>
+          </div>
+        </div>
+        <div id="overviewModalBackdrop" class="overview-modal-backdrop" aria-hidden="true">
+          <div class="overview-modal" role="dialog" aria-modal="true" aria-labelledby="overviewModalTitle">
+            <h3 id="overviewModalTitle">Servers</h3>
+            <p id="overviewModalEmpty" class="overview-empty" hidden="">
+              No servers in this category.
+            </p>
+            <ol id="overviewModalList" class="overview-modal-list"></ol>
+            <div class="overview-modal-actions">
+              <button id="overviewModalClose" class="btn-secondary" type="button">
+                Close
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
-  </body>
-</html>
+    
+    
+    <div id="dragLiveTip" style="position: fixed; z-index: 10000; pointer-events: none; background: rgb(15, 23, 42); color: rgb(255, 255, 255); font-size: 12px; border-radius: 6px; padding: 4px 8px; box-shadow: rgba(15, 23, 42, 0.25) 0px 2px 10px; display: none;"></div><div id="serverHoverTip" style="position: fixed; z-index: 9999; pointer-events: none; background: rgb(15, 23, 42); color: rgb(255, 255, 255); font-size: 12px; border-radius: 6px; padding: 4px 8px; box-shadow: rgba(15, 23, 42, 0.25) 0px 2px 10px; white-space: pre-line; max-width: 360px; display: none;"></div>
+    
+  
+
+</body></html>
